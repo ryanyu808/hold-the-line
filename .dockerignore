@@ -1,0 +1,15 @@
+data
+.git
+.venv
+.env*
+reports
+presentation
+__pycache__
+.pytest_cache
+.streamlit/secrets.toml
+*.pem
+*.key
+credentials*.json
+.work
+analysis
+tests

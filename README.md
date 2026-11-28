@@ -1,0 +1,59 @@
+# HOLD THE LINE
+
+**The Sixth Man Advantage — historical evidence for starter-rest rotations**
+
+Which observed reserve deployments preserved the margin while a game starter was off court? The Streamlit dashboard compares recurring groups of actual five-player units, shows uncertainty from whole games, and exposes the underlying personnel. It is an observational coaching review tool.
+
+The working season is **provisionally 2025–26**. Only organizer-provided data is used. Regular Season-labeled games enter dashboard estimates; Cup, play-in and playoff labels do not. Organizer clarification remains outstanding.
+
+## Quick start
+
+Requires Python 3.12 or later (the tested release uses 3.12.14). The source-only GitHub checkout contains no organizer inputs or derived event files. Run from this repository folder:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-lock.txt
+python -m pip install --no-deps -e .
+```
+
+On a fresh checkout, build the local analytical data first. Place the supplied CSV at `data/raw/2025-2026_combined_stats.csv`; it is deliberately excluded from Git.
+
+```powershell
+python -m holdtheline.build --season 2025-2026
+python -m holdtheline.analyze --season 2025-2026
+python -m holdtheline.models --season 2025-2026
+python -m holdtheline.robustness
+python -m pytest -q --junitxml=reports/test-results.xml
+python -m streamlit run dashboard/app.py
+```
+
+Build uses separate time and scoring ledgers. Analyze creates the support inventory and demonstration. Models evaluates possession boundaries, win probability and regularized context models; these diagnostics do not automatically become production metrics. Robustness evaluates the fixed SAS/Fox demonstration.
+
+For another organizer-approved season, pass its filename stem to `--season` and set `$env:HTL_SEASON='YYYY-YYYY'` before starting the dashboard. Older schemas fail explicitly and need a validated adapter. Re-evaluate model calibration, support and the demonstration after changing seasons; the current presentation and robustness scenario are specific to the provisional season.
+
+## Main result
+
+For SAS during De'Aaron Fox's observed absences in games he started, three-starter/two-reserve units had a common-context net **+1.76 points per four minutes** (95% interval +0.77 to +2.69; 384.6 minutes, 66 games). Heavier reserve groups were near flat: **+0.07** (−0.76 to +0.78; 685.4 minutes, 67 games). The paired difference favored the two-reserve group by **1.69** (+0.44 to +3.06).
+
+These values describe this season's observed personnel and situations. They do not show that retaining one more starter causes an improvement, isolate reserve talent, or establish a future lineup recommendation. The demo was retained from Phase 2 before inspecting the broader results.
+
+## Files
+
+- `src/holdtheline/`: ingestion, ledgers, evidence, candidate possession parser, model audits and robustness.
+- `dashboard/app.py`: interactive app with actual observed units and opponent personnel.
+- `tests/`: source, basketball, uncertainty, leakage and interface checks.
+- `docs/METHODOLOGY.md`: metric, exclusions, model gates and interpretation.
+- `docs/DEPLOYMENT.md`: local and hosting handoff; current publishing blockers.
+- `docs/AI_DISCLOSURE.md`: AI assistance and team responsibilities.
+- `reports/`: private local discovery, execution evidence and release audit; omitted from the source-only remote.
+- `presentation/`: private local deck, PDF and rehearsal materials; omitted from the source-only remote pending sharing approval.
+- `data/raw/`, `data/processed/`: local restricted inputs and derived artifacts, excluded from Git.
+
+## Current delivery boundary
+
+Local application and analytical pipeline are functional. GitHub authentication was restored during Phase 4. A separate source-only private repository is prepared for publication; it does not carry the local evidence history. No public dashboard or competition submission has been published. Formal win-probability leverage and possession-normalized efficiency did not clear validation; score/time contexts and clock rates are used explicitly. See `docs/STATISTICAL_DEFENSE.md` and the private local release audit for remaining submission dependencies.
+
+Raw and derived basketball data must stay private until redistribution permission is confirmed. The private handoff archive is for the team and contains local derived data so the app can run without uploading the raw CSV. Do not make that archive public.
+
+The serving app needs only approved `atoms.parquet` data; `model_validation.json` is optional. Prepare a private regular-label-only bundle with `python -m holdtheline.runtime .work/runtime-release`. Mount it privately under `data/processed/2025-2026/`; preparation does not grant public-sharing permission. Full integration tests also require local events, games, demonstration and model artifacts produced by the rebuild steps. Without data, run `python -m pytest tests/test_possession.py tests/test_ingestion.py` for the parser/schema smoke checks.
