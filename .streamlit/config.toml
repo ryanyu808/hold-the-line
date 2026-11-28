@@ -10,5 +10,6 @@ gatherUsageStats = false
 [server]
 headless = true
 enableStaticServing = false
+fileWatcherType = "none"
 [client]
 showErrorDetails = false
