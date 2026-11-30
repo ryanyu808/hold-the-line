@@ -1,5 +1,7 @@
 # Methodology and decision record
 
+Scope update recorded November 30, 2026: Milan confirmed that all supplied seasons and in-season tournament games may be used for analysis, training and out-of-sample validation; outside basketball data is prohibited. The existing 2025–26 Regular Season-labeled cohort is a deliberate analytical choice, not a competition restriction. All numerical results below still refer to that cohort. See `DATA_SCOPE.md`; historical validation artifacts were created before this clarification.
+
 ## Coaching question and unit of analysis
 
 When a selected game starter is absent from the observed five, how did recurring reserve deployments preserve the scoring margin? A starter is one of the five players in the first valid period-one, zero-elapsed snapshot, separately for each game and team. Everyone else in that team's observed unit is a game-specific reserve. The anchor must have started that game. Absence can reflect rest or other circumstances; its cause and future availability are unknown.

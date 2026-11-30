@@ -4,7 +4,7 @@
 
 Which observed reserve deployments preserved the margin while a game starter was off court? The Streamlit dashboard compares recurring groups of actual five-player units, shows uncertainty from whole games, and exposes the underlying personnel. It is an observational coaching review tool.
 
-The working season is **provisionally 2025–26**. Only organizer-provided data is used. Regular Season-labeled games enter dashboard estimates; Cup, play-in and playoff labels do not. Organizer clarification remains outstanding.
+The selected analytical cohort is **2025–26, Regular Season label only**. Milan confirmed that all supplied seasons and in-season tournament games are permitted, including for training and out-of-sample validation; outside basketball data is prohibited. Cup, play-in and playoff labels remain outside the current estimates by analytical choice. See `docs/DATA_SCOPE.md`.
 
 ## Quick start
 
@@ -30,7 +30,7 @@ python -m streamlit run dashboard/app.py
 
 Build uses separate time and scoring ledgers. Analyze creates the support inventory and demonstration. Models evaluates possession boundaries, win probability and regularized context models; these diagnostics do not automatically become production metrics. Robustness evaluates the fixed SAS/Fox demonstration.
 
-For another organizer-approved season, pass its filename stem to `--season` and set `$env:HTL_SEASON='YYYY-YYYY'` before starting the dashboard. Older schemas fail explicitly and need a validated adapter. Re-evaluate model calibration, support and the demonstration after changing seasons; the current presentation and robustness scenario are specific to the provisional season.
+For another supplied season, pass its filename stem to `--season` and set `$env:HTL_SEASON='YYYY-YYYY'` before starting the dashboard. Older schemas fail explicitly and need a validated adapter. Re-evaluate model calibration, support and the demonstration after changing seasons; the current presentation and robustness scenario are specific to the selected cohort. The existing models have not been trained on all 24 seasons.
 
 ## Main result
 
@@ -54,6 +54,6 @@ These values describe this season's observed personnel and situations. They do n
 
 Local application and analytical pipeline are functional. GitHub authentication was restored during Phase 4. A separate source-only private repository is prepared for publication; it does not carry the local evidence history. No public dashboard or competition submission has been published. Formal win-probability leverage and possession-normalized efficiency did not clear validation; score/time contexts and clock rates are used explicitly. See `docs/STATISTICAL_DEFENSE.md` and the private local release audit for remaining submission dependencies.
 
-Raw and derived basketball data must stay private until redistribution permission is confirmed. The private handoff archive is for the team and contains local derived data so the app can run without uploading the raw CSV. Do not make that archive public.
+Raw files and event-level artifacts stay private. The brief's required hosted dashboard is the basis for showing derived findings and observed-lineup evidence; unrestricted raw-data redistribution is not assumed. The private handoff archive contains local derived data for the team and must not be made public.
 
 The serving app needs only approved `atoms.parquet` data; `model_validation.json` is optional. Prepare a private regular-label-only bundle with `python -m holdtheline.runtime .work/runtime-release`. Mount it privately under `data/processed/2025-2026/`; preparation does not grant public-sharing permission. Full integration tests also require local events, games, demonstration and model artifacts produced by the rebuild steps. Without data, run `python -m pytest tests/test_possession.py tests/test_ingestion.py` for the parser/schema smoke checks.

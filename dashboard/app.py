@@ -47,7 +47,7 @@ with st.sidebar:
     margin=st.selectbox('Absolute score margin',['All margins','Within 5','6–10','11–20','21+'])
     opponent=st.selectbox('Opponent team',['All opponents']+sorted(a.opponent_team.unique()))
     st.divider();st.caption(f'{season} • Regular Season label only')
-    st.caption('Provisional season scope. Cup, play-in and playoff games are excluded from these comparisons. Availability is unknown outside observed participation.')
+    st.caption('All supplied seasons and Cup games are permitted. This view deliberately uses the selected season’s Regular Season label only. Availability is unknown outside observed participation.')
 
 view=select_atoms(a,period,margin,opponent);result=stats(view)
 st.markdown('<div class="eyebrow">THE SIXTH MAN ADVANTAGE</div>',unsafe_allow_html=True)
@@ -131,4 +131,4 @@ with st.expander('Metric, scope and interpretation'):
             st.caption(f"Win-probability validation: {model['test_games']} held-out games; Brier score {baseline['brier']:.3f}; calibration error {baseline['ece']:.1%}. The 5% calibration gate was not met, so this tool uses descriptive score/time contexts rather than formal win-probability leverage.")
         except (OSError,ValueError,KeyError,TypeError):st.caption('The optional validation summary is unavailable. Formal win-probability leverage is not used.')
     st.caption('AI assisted data engineering, analysis, coding and presentation drafting. Team members remain responsible for review and defense.')
-st.caption(f'HOLD THE LINE  ·  Historical rotation evidence  ·  {season} provisional pilot  ·  No causal substitution claim')
+st.caption(f'HOLD THE LINE  ·  Historical rotation evidence  ·  {season} selected cohort  ·  No causal substitution claim')

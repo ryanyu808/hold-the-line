@@ -41,6 +41,6 @@ These source files stay local. The source-only GitHub release omits event/lineup
 - **Unmet:** calibrated win-probability leverage. Close-score contexts are descriptive proxies and are not labeled leverage.
 - **Partial:** period/clock context. Half and quarter views are available; exact time remaining within a half is not balanced in the primary rate.
 - **Partial:** opposing personnel. Observed fives are visible and a separate predictive audit evaluated exposure indicators; the displayed primary estimate does not control individual opponent strength or defensive assignments.
-- **Pending:** organizer season/Cup eligibility and public redistribution permission. Only provisional 2025–26 Regular Season-labeled games enter the app.
+- **Confirmed:** all supplied seasons and Cup games may be used, including for training/validation; outside basketball data is prohibited. Only the selected 2025–26 Regular Season-labeled cohort enters the current app. Permitted scope is broader than the analyzed sample. See `DATA_SCOPE.md` for the dashboard-display interpretation and raw-data boundary.
 
 No additional experimental model is promoted before the deadline. Defensible immediate improvements are clearer labels, aligned intervals, tested abstention, source checks, release isolation and presentation clarity. Additional causal, tactical, pace or leverage claims require validation that this release does not have.

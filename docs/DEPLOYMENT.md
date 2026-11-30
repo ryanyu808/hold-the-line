@@ -4,7 +4,7 @@
 
 The production app is verified locally at `http://127.0.0.1:8501`. There is no hosted judge URL. GitHub authentication has been restored; the private source-only repository is `https://github.com/ryanyu808/hold-the-line`. The final audit records its verified commit and visibility. The original evidence repository is intentionally not connected to that remote because its history contains detailed derived observations.
 
-Public hosting remains blocked by unconfirmed organizer data-sharing permission. Continuing provisional 2025–26 analysis does not resolve redistribution permission. Connected Python hosting services are administratively disabled, and no authorized hosting account or running Docker engine is available in this task. No paid service has been provisioned. The user submits the competition form.
+Milan confirmed on the reply recorded November 30 that all supplied seasons and Cup games are permitted, including for training/validation. The one-season scope blocker is closed. The brief requires a hosted dashboard, which is the basis for showing derived findings and observed lineups; raw and event-level files remain private. See `DATA_SCOPE.md` for this interpretation. Hosting still needs an authorized account, private runtime provisioning and a verified URL. The last capability audit found hosting connectors disabled and no Docker engine; those operational checks must be revisited when hosting is authorized. No paid service has been provisioned. The user submits the competition form.
 
 ## Required private runtime
 
@@ -18,7 +18,7 @@ The prepared Parquet is approximately 8 MB and contains only accepted Regular Se
 
 ## Minimal remaining actions
 
-1. Obtain organizer confirmation of season/Cup scope and permission to serve derived observations to the intended audience. Rebuild/revalidate if scope changes.
+1. Use the declared 2025–26 Regular Season-labeled cohort for the current release. All supplied seasons and Cup games are permitted; expanding the displayed cohort is optional and requires renewed validation. Keep raw/event-level data private and limit the hosted interface to the competition's intended derived findings and lineup evidence.
 2. Authorize an existing Python/Docker hosting account with private storage or a read-only mounted directory. Keep runtime provisioning separate from the source-only GitHub repository. The owner must approve any paid plan or charges.
 3. Build the verified source commit using Python 3.12. The Dockerfile installs pinned dependencies, disables development mode and uses the host's `PORT`. Docker is unavailable locally, so the image build remains unverified.
 4. Supply approved files privately under `/app/data/processed/2025-2026/`. Do not interpret the intentional missing-data message as a working deployment.
