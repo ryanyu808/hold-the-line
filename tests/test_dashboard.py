@@ -41,3 +41,22 @@ def test_missing_runtime_has_helpful_error(monkeypatch):
     monkeypatch.setenv('HTL_SEASON','missing-season-fixture')
     app=AppTest.from_file(str(ROOT/'dashboard'/'app.py'),default_timeout=60).run()
     assert not app.exception and 'has not been built' in app.error[0].value
+
+def test_demo_buttons_show_recommendation_uncertainty_and_no_evidence():
+    app = AppTest.from_file(str(ROOT / 'dashboard' / 'app.py'), default_timeout=60).run()
+    assert 'Three starters + two reserves' in app.success[0].value
+    assert any('Most-used observed five' in element.value for element in app.markdown)
+
+    app.button[1].click().run()
+    assert app.selectbox(key='margin').value == 'Within 5'
+    assert 'Keep both options open' in app.warning[0].value
+    app.button[2].click().run()
+    assert app.selectbox(key='period').value == 'Overtime'
+    assert 'No observed rotation minutes' in app.warning[0].value
+    assert not app.get('plotly_chart')
+
+    app.button[0].click().run()
+    assert not app.exception
+    assert app.selectbox(key='margin').value == 'All margins'
+    assert app.selectbox(key='period').value == 'All periods'
+    assert '+1.69' in app.info[0].value
