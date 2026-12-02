@@ -1,6 +1,6 @@
 # Run the Chicago demo on your laptop
 
-You’ll need **Git**, **Python 3.12**, access to our [private GitHub repo](https://github.com/ryanyu808/hold-the-line), and the two organizer-provided CSVs listed below.
+You’ll need **Git**, **Python 3.12**, and the two organizer-provided CSVs listed below. Anyone can read or clone the [public code repo](https://github.com/ryanyu808/hold-the-line).
 
 ### 1. Get the latest code
 
@@ -11,7 +11,7 @@ git clone https://github.com/ryanyu808/hold-the-line.git
 cd hold-the-line
 ```
 
-If you already cloned it, open a terminal in that folder and run `git switch main` followed by `git pull --ff-only origin main`. If GitHub shows a 404, sign in with the account that has access or ask Ryan for an invite.
+If you already cloned it, open a terminal in that folder and run `git switch main` followed by `git pull --ff-only origin main`. You only need to accept a collaborator invitation if you plan to push changes to the team repository.
 
 ### 2. Set up Python
 
