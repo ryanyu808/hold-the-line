@@ -9,7 +9,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 SNAPSHOT = {
     "atoms.parquet": (8037820, "a8f09ee7da61c801684704608b231724ba293ece3222b2bbc4b90de46c045fd7"),
     "reserve_context.parquet": (2761636, "47f69a8ea159f3132774862ab72ef3876a9ccf0d3f289dd48c658436096f0a59"),
-    "reserve_validation.json": (892, "3d2a634841f463345fed8e4935f66d3527164671c916c4e583649912270d72b0"),
+    "reserve_validation.json": (859, "6a7791fb35ff1ffc01acf3f72c587edc5059183186b3a340781fb889602d0127"),
 }
 RUNTIME_FILES = tuple(SNAPSHOT)
 
