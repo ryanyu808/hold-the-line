@@ -11,7 +11,8 @@ Milan confirmed on the reply recorded November 30 that all supplied seasons and 
 | File under `data/processed/2025-2026/` | Required? | Purpose |
 |---|---|---|
 | `atoms.parquet` | Yes | Lineups, scoring/time ledgers, contexts and starter classifications |
-| `model_validation.json` | Optional | Readable validation caption |
+| `reserve_context.parquet` and `reserve_validation.json` | Required for named reserve evaluation | Estimated pace, regulation leverage and validation summary |
+| `model_validation.json` | Optional | Diagnostic caption in the reserve-group view |
 | `runtime-manifest.json` | Handoff only | Checksums and unapproved public-sharing state |
 
 The prepared Parquet is approximately 8 MB and contains only accepted Regular Season-labeled observations. It remains detailed derived organizer data. Raw CSVs, full events, games, model snapshots, evidence dumps and the private archive are unnecessary for serving. Prepare a local private bundle with `python -m holdtheline.runtime .work/runtime-release`; the destination must be new. A regression check confirms it reproduces the full SAS/Fox evidence exactly. Preparation does not publish or authorize sharing.
@@ -21,7 +22,7 @@ The prepared Parquet is approximately 8 MB and contains only accepted Regular Se
 1. Use the declared 2025–26 Regular Season-labeled cohort for the current release. All supplied seasons and Cup games are permitted; expanding the displayed cohort is optional and requires renewed validation. Keep raw/event-level data private and limit the hosted interface to the competition's intended derived findings and lineup evidence.
 2. Authorize an existing Python/Docker hosting account with private storage or a read-only mounted directory. Keep runtime provisioning separate from the source-only GitHub repository. The owner must approve any paid plan or charges.
 3. Build the verified source commit using Python 3.12. The Dockerfile installs pinned dependencies, disables development mode and uses the host's `PORT`. Docker is unavailable locally, so the image build remains unverified.
-4. Supply approved files privately under `/app/data/processed/2025-2026/`. Do not interpret the intentional missing-data message as a working deployment.
+4. Supply approved files privately under `/app/data/processed/2025-2026/`. Include both reserve files to enable the named substitute view. Do not interpret the intentional missing-data message as a working deployment.
 
 ```sh
 docker build -t hold-the-line .

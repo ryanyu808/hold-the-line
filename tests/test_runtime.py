@@ -7,7 +7,9 @@ def test_minimal_private_runtime_preserves_demo(tmp_path,fox):
     root=tmp_path/'runtime-root';destination=root/'data/processed'
     m=prepare_runtime(destination)
     assert not m['public_sharing_approved']
-    assert set(p.name for p in (destination/'2025-2026').iterdir())=={'atoms.parquet','model_validation.json','runtime-manifest.json'}
+    bundled = {p.name for p in (destination / '2025-2026').iterdir()}
+    assert bundled == {'atoms.parquet', 'runtime-manifest.json', *m['optional']}
+    assert ('reserve_context.parquet' in bundled) == ('reserve_validation.json' in bundled)
     c=duckdb.connect();labels=c.execute('SELECT distinct data_set FROM read_parquet(?)',[str(destination/'2025-2026/atoms.parquet')]).fetchall()
     assert len(labels)==1 and 'Regular Season' in labels[0][0]
     assert len(load_catalog(root=root).team.unique())==30

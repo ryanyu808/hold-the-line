@@ -1,5 +1,7 @@
 # Methodology and decision record
 
+This document describes the reserve-group view and its earlier diagnostic models. See [Evaluating an individual substitute](RESERVE_EVALUATION.md) for the default dashboard view, estimated-possession rates, and separate-season win-probability validation.
+
 Scope update recorded November 30, 2026: Milan confirmed that all supplied seasons and in-season tournament games may be used for analysis, training and out-of-sample validation; outside basketball data is prohibited. The existing 2025–26 Regular Season-labeled cohort is a deliberate analytical choice, not a competition restriction. All numerical results below still refer to that cohort. See `DATA_SCOPE.md`; historical validation artifacts were created before this clarification.
 
 ## Coaching question and unit of analysis

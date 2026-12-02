@@ -1,5 +1,7 @@
 # Statistical defense audit — Phase 4
 
+This document describes the reserve-group view and its earlier diagnostic models. See [Evaluating an individual substitute](RESERVE_EVALUATION.md) for the default dashboard view, estimated-possession rates, and separate-season win-probability validation.
+
 ## What the finding supports
 
 The fixed SAS/Fox comparison describes observed team scoring while Fox was absent in games he started. It pools actual units by game-specific starter continuity. The saved paired contrast is `R_family2 − R_family3 = +1.6871996939` net points per four clock minutes, with percentile game-bootstrap interval `[+0.4412166525,+3.0565819653]`. The exact point estimates and 2,500-draw intervals now match the production dashboard, deck and saved demonstration.

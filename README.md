@@ -2,7 +2,7 @@
 
 **The Sixth Man Advantage — historical evidence for starter-rest rotations**
 
-Which observed reserve deployments preserved the margin while a game starter was off court? The Streamlit dashboard compares recurring groups of actual five-player units, shows uncertainty from whole games, and exposes the underlying personnel. It is an observational coaching review tool.
+Which substitute lineups should a coach review for the minutes a starter is off the court? The dashboard compares actual lineups with and without a named reserve, using estimated possessions, comparable game situations and model-based leverage. The reserve-group view compares different mixes of starters and reserves.
 
 The selected analytical cohort is **2025–26, Regular Season label only**. Milan confirmed that all supplied seasons and in-season tournament games are permitted, including for training and out-of-sample validation; outside basketball data is prohibited. Cup, play-in and playoff labels remain outside the current estimates by analytical choice. See `docs/DATA_SCOPE.md`.
 
@@ -17,10 +17,11 @@ python -m pip install -r requirements-lock.txt
 python -m pip install --no-deps -e .
 ```
 
-On a fresh checkout, build the local analytical data first. Place the supplied CSV at `data/raw/2025-2026_combined_stats.csv`; it is deliberately excluded from Git.
+On a fresh checkout, build the local analytical data first. Place the supplied files at `data/raw/2025-2026_combined_stats.csv` and `data/raw/2024-2025_combined_stats.csv`. The earlier season is used for win-probability training and calibration. Both files are excluded from Git.
 
 ```powershell
 python -m holdtheline.build --season 2025-2026
+python -m holdtheline.reserve_context
 python -m holdtheline.analyze --season 2025-2026
 python -m holdtheline.models --season 2025-2026
 python -m holdtheline.robustness
@@ -32,7 +33,11 @@ Build uses separate time and scoring ledgers. Analyze creates the support invent
 
 For another supplied season, pass its filename stem to `--season` and set `$env:HTL_SEASON='YYYY-YYYY'` before starting the dashboard. Older schemas fail explicitly and need a validated adapter. Re-evaluate model calibration, support and the demonstration after changing seasons; the current presentation and robustness scenario are specific to the selected cohort. The existing models have not been trained on all 24 seasons.
 
-## Main result
+## Named reserve evaluation
+
+Select **Evaluate a substitute** and choose a reserve. Both rates use a common mix of score, clock and opposing personnel contexts. They are measured in net points per 100 estimated possessions. The higher-leverage filter uses a win-probability model evaluated on a separate season. See [Reserve evaluation methodology](docs/RESERVE_EVALUATION.md).
+
+## Reserve-group example
 
 For SAS during De'Aaron Fox's observed absences in games he started, three-starter/two-reserve units had a common-context net **+1.76 points per four minutes** (95% interval +0.77 to +2.69; 384.6 minutes, 66 games). Heavier reserve groups were near flat: **+0.07** (−0.76 to +0.78; 685.4 minutes, 67 games). The paired difference favored the two-reserve group by **1.69** (+0.44 to +3.06).
 
@@ -52,7 +57,7 @@ These values describe this season's observed personnel and situations. They do n
 
 ## Current delivery boundary
 
-Local application and analytical pipeline are functional. GitHub authentication was restored during Phase 4. A separate source-only private repository is prepared for publication; it does not carry the local evidence history. No public dashboard or competition submission has been published. Formal win-probability leverage and possession-normalized efficiency did not clear validation; score/time contexts and clock rates are used explicitly. See `docs/STATISTICAL_DEFENSE.md` and the private local release audit for remaining submission dependencies.
+Local application and analytical pipeline are functional. GitHub authentication was restored during Phase 4. A separate source-only private repository is prepared for publication; it does not carry the local evidence history. No public dashboard or competition submission has been published. The named reserve view uses estimated period pace and a win-probability model that passed held-out calibration checks. The secondary reserve-group view uses clock rates. See `docs/STATISTICAL_DEFENSE.md` and the private local release audit for remaining submission dependencies.
 
 Raw files and event-level artifacts stay private. The brief's required hosted dashboard is the basis for showing derived findings and observed-lineup evidence; unrestricted raw-data redistribution is not assumed. The private handoff archive contains local derived data for the team and must not be made public.
 

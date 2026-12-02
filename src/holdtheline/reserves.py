@@ -1,0 +1,112 @@
+"""Compare a named reserve's on/off lineups in shared game situations."""
+
+import duckdb
+import numpy as np
+import pandas as pd
+
+from .evidence import select_atoms
+
+
+def reserve_catalog(atoms):
+    played = atoms.loc[atoms.seconds.gt(0), ["lineup", "starters", "seconds"]]
+    exposure = {}
+    for lineup, starters, seconds in played.itertuples(index=False, name=None):
+        for player in set(lineup.split("|")) - set(starters.split("|")):
+            exposure[player] = exposure.get(player, 0) + seconds
+    return sorted(exposure, key=lambda name: (-exposure[name], name))
+
+
+def add_context(atoms, context_path):
+    with duckdb.connect() as con:
+        con.register("selected_events", atoms[["game_id", "seq"]].drop_duplicates())
+        context = con.execute("""
+            SELECT c.* FROM read_parquet(?) c SEMI JOIN selected_events USING (game_id, seq)
+        """, [str(context_path)]).fetchdf()
+    data = atoms.merge(context, on=["game_id", "seq"], how="left", validate="many_to_one")
+    if data.possessions_per_second.isna().any():
+        raise ValueError("Reserve context and the selected season's lineup ledger do not match.")
+    return data
+
+
+def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
+                    exact_opponent=False, reps=2000, *, higher_only=False):
+    """Standardize to shared clock, score, reserve count and opposition contexts."""
+    on_court = atoms.lineup.str.split("|", regex=False).map(lambda names: reserve in names)
+    starter = atoms.starters.str.split("|", regex=False).map(lambda names: reserve in names)
+    active_games = atoms.loc[on_court & ~starter & atoms.seconds.gt(0), "game_id"].unique()
+    eligible = atoms.loc[atoms.game_id.isin(active_games) & ~starter & atoms.bench.gt(0)].copy()
+    eligible["on"] = on_court.loc[eligible.index]
+    eligible["leverage"] = eligible.post_leverage.where(eligible.seconds.gt(0), eligible.pre_leverage)
+    view = select_atoms(eligible, period, margin, opponent)
+    deployment = {}
+    if threshold is not None:
+        higher = view.leverage.ge(threshold)
+        high_time = view.loc[higher].groupby("on").seconds.sum().reindex([False, True], fill_value=0)
+        deployment = {"high_on_minutes": float(high_time[True] / 60), "high_off_minutes": float(high_time[False] / 60)}
+        if higher_only:
+            view = view[higher].copy()
+    if view.empty:
+        return {**deployment, "reason": "No reserve minutes in this situation. Broaden the filters."}
+
+    seconds_at_state = view.rem - view.seconds / 2
+    view["clock_band"] = np.where(view.period.gt(4), 4, (view.period - 1) // 2 * 2 + seconds_at_state.le(360))
+    # Keep the direction of the game score in the matching rules.
+    view["score_band"] = np.select([view.margin.lt(-5), view.margin.gt(5)], [-1, 1], default=0)
+    view["opponent_context"] = view.opponent if exact_opponent else view.opponent_bench.ge(3)
+    view["rotation"] = view.bench.clip(upper=3)
+    view["possessions"] = view.seconds * view.possessions_per_second
+    view["net"] = view.pf - view.pa
+    groups = ["clock_band", "score_band", "rotation", "opponent_context"]
+    game_time = view.groupby(["game_id", "on"]).seconds.sum().unstack("on", fill_value=0)
+    game_time = game_time.reindex(columns=[False, True], fill_value=0)
+    both_games = game_time.index[game_time.gt(0).all(axis=1)]
+    view = view[view.game_id.isin(both_games)]
+    totals = view.groupby("on").seconds.sum().reindex([False, True], fill_value=0)
+    if view.empty:
+        return {**deployment, "reason": "The same games did not contain both options in this situation. Broaden the filters."}
+    cell_games = view.groupby(groups + ["on", "game_id"])[["seconds", "possessions", "net"]].sum()
+    observed = cell_games.groupby(level=groups + ["on"]).sum().unstack("on", fill_value=0)
+    game_counts = cell_games.seconds.gt(0).groupby(level=groups + ["on"]).sum().unstack("on", fill_value=0)
+    shared = observed.seconds.ge(180).all(axis=1) & game_counts.ge(3).all(axis=1)
+    matched = observed.loc[shared]
+    detail = view[pd.MultiIndex.from_frame(view[groups]).isin(matched.index)]
+    seconds = matched.seconds.sum()
+    games = detail.loc[detail.seconds.gt(0), "game_id"].nunique()
+    coverage = (seconds / totals.replace(0, np.nan)).fillna(0)
+    result = {
+        **deployment, "games": games, "on_minutes": float(seconds[True] / 60),
+        "off_minutes": float(seconds[False] / 60), "on_coverage": float(coverage[True]),
+        "off_coverage": float(coverage[False]),
+    }
+    side_games = detail[detail.seconds.gt(0)].groupby("on").game_id.nunique().reindex([False, True], fill_value=0)
+    if side_games.min() < 10 or seconds.min() < 40 * 60 or coverage.min() < 0.20:
+        return {**result, "reason": "Too little comparable playing time. Broaden the filters."}
+
+    # The harmonic mean limits the influence of cells with short comparison exposure.
+    exposure = matched.possessions
+    weights = 2 * exposure[True] * exposure[False] / exposure.sum(axis=1)
+    weights /= weights.sum()
+    weighted_rates = (100 * matched.net / exposure).mul(weights, axis=0).sum()
+    by_game = detail.groupby(["game_id", *groups, "on"])[["possessions", "net"]].sum()
+    grid = by_game.unstack([*groups, "on"], fill_value=0)
+    columns = [(name, *cell, on) for name in ["possessions", "net"]
+               for cell in matched.index for on in [False, True]]
+    grid = grid.reindex(columns=columns, fill_value=0)
+    rng = np.random.default_rng(20261127)
+    # Positive Bayesian bootstrap weights preserve shared cells on every draw.
+    # One random weight per game travels with both options and every cell.
+    boot = rng.exponential(size=(reps, len(grid)))
+    denominators, outcomes = (boot @ grid.to_numpy()).reshape(reps, 2, len(matched), 2).transpose(1, 0, 2, 3)
+    draws = 100 * (outcomes / denominators * weights.to_numpy()[None, :, None]).sum(axis=1)
+    lo, hi = np.quantile(draws[:, 1] - draws[:, 0], [0.025, 0.975])
+    with_player = detail[detail.on].groupby("lineup").seconds.sum().nlargest(2) / 60
+    without_player = detail[~detail.on].groupby("lineup").seconds.sum().nlargest(2) / 60
+    opposing_on = detail[detail.on].groupby("opponent").seconds.sum().nlargest(2) / 60
+    opposing_off = detail[~detail.on].groupby("opponent").seconds.sum().nlargest(2) / 60
+    return {
+        **result, "difference": float(weighted_rates[True] - weighted_rates[False]),
+        "lo": float(lo), "hi": float(hi), "on_rate": float(weighted_rates[True]),
+        "off_rate": float(weighted_rates[False]), "on_fives": with_player.to_dict(),
+        "off_fives": without_player.to_dict(),
+        "opposing_on": opposing_on.to_dict(), "opposing_off": opposing_off.to_dict(),
+    }

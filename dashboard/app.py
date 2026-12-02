@@ -14,6 +14,7 @@ from holdtheline.evidence import (
     get_atoms, lineup_details, load_catalog, opponent_details,
     reserve_details, select_atoms, summarize,
 )
+from holdtheline.reserve_view import show_reserve
 
 st.set_page_config(page_title="Hold the Line", page_icon="🏀", layout="wide")
 st.markdown("""
@@ -72,6 +73,25 @@ def set_situation(period, margin):
     st.session_state.performance_view = "Common context"
 
 
+def situation_buttons():
+    full, close, overtime = st.columns(3)
+    full.button("Full game sample", on_click=set_situation, args=(DEFAULT_PERIOD, DEFAULT_MARGIN), width="stretch")
+    close.button("Within 5 points", on_click=set_situation, args=(DEFAULT_PERIOD, "Within 5"), width="stretch")
+    overtime.button("Overtime", on_click=set_situation, args=("Overtime", DEFAULT_MARGIN), width="stretch")
+
+
+def choose_starter(cat, team_slot, starter_slot):
+    teams = sorted(cat.team.unique())
+    team = team_slot.selectbox("Team", teams, index=teams.index("SAS") if "SAS" in teams else 0)
+    team_starters = cat[cat.team.eq(team)]
+    choices = team_starters[team_starters.starts.ge(10)].anchor.tolist() or team_starters.anchor.tolist()
+    anchor = starter_slot.selectbox(
+        "Starter off court", choices, index=choices.index("De'Aaron Fox") if "De'Aaron Fox" in choices else 0,
+        key="anchor_" + team,
+    )
+    return team, anchor
+
+
 season = os.environ.get("HTL_SEASON", DEFAULT_SEASON)
 processed = ROOT / "data" / "processed" / season
 atom_path = processed / "atoms.parquet"
@@ -89,16 +109,23 @@ if cat.empty:
     st.error("No eligible regular-season observations are available for this season. Check the approved runtime data.")
     st.stop()
 
+reserve_ready = (processed / "reserve_context.parquet").exists() and (processed / "reserve_validation.json").exists()
+if reserve_ready:
+    mode = st.sidebar.segmented_control(
+        "Analysis view", ["Evaluate a substitute", "Compare reserve groups"],
+        default="Evaluate a substitute", selection_mode="single", key="analysis_view",
+    )
+    if mode != "Compare reserve groups":
+        st.caption(f"HOLD THE LINE · {season} regular season")
+        team_slot, starter_slot, player_slot = st.columns(3)
+        team, anchor = choose_starter(cat, team_slot, starter_slot)
+        a = atoms(team, anchor, season, data_version)
+        show_reserve(a, processed, (season, data_version, team, anchor), player_slot)
+        st.stop()
+
 with st.sidebar:
     st.title("Choose a rotation")
-    teams = sorted(cat.team.unique())
-    team = st.selectbox("Team", teams, index=teams.index("SAS") if "SAS" in teams else 0)
-    team_starters = cat[cat.team.eq(team)]
-    choices = team_starters[team_starters.starts.ge(10)].anchor.tolist() or team_starters.anchor.tolist()
-    anchor = st.selectbox(
-        "Starter off court", choices, index=choices.index("De'Aaron Fox") if "De'Aaron Fox" in choices else 0,
-        key="anchor_" + team,
-    )
+    team, anchor = choose_starter(cat, st, st)
     a = atoms(team, anchor, season, data_version)
     period = st.selectbox("Period", PERIODS, key="period")
     margin = st.selectbox("Absolute score margin", MARGINS, key="margin")
@@ -110,16 +137,17 @@ with st.sidebar:
     st.caption("All supplied seasons and Cup games are permitted. This tool uses the selected regular-season cohort.")
 
 selection = (season, data_version, team, anchor, period, margin, opponent)
-result = stats(*selection, a)
+score_situation = margin if margin == DEFAULT_MARGIN else f"{margin} points"
+situation = f"{period} · {score_situation} · {opponent} · {season} regular season"
+
 st.title("HOLD THE LINE")
 st.markdown(f"## {team} · {anchor} off court")
-score_situation = margin if margin == DEFAULT_MARGIN else f"{margin} points"
-st.caption(f"{period} · {score_situation} · {opponent} · {season} regular season")
-full, close, overtime = st.columns(3)
-full.button("Full game sample", on_click=set_situation, args=(DEFAULT_PERIOD, DEFAULT_MARGIN), width="stretch")
-close.button("Within 5 points", on_click=set_situation, args=(DEFAULT_PERIOD, "Within 5"), width="stretch")
-overtime.button("Overtime", on_click=set_situation, args=("Overtime", DEFAULT_MARGIN), width="stretch")
+st.caption(situation)
+situation_buttons()
+if not reserve_ready:
+    st.caption("Build the private reserve context to enable named substitute evaluation.")
 
+result = stats(*selection, a)
 fams = {row["family"]: row for row in result["families"]}
 supported = {number for number, row in fams.items() if row["coverage"] >= .5 and row["lo"] is not None}
 comparisons = [

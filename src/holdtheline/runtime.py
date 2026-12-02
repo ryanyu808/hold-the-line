@@ -11,9 +11,15 @@ def prepare_runtime(destination,season=DEFAULT_SEASON,root=ROOT):
     target.mkdir(parents=True)
     c=duckdb.connect()
     c.execute("COPY (SELECT * FROM read_parquet(?) WHERE contains(lower(data_set),'regular')) TO ? (FORMAT PARQUET,COMPRESSION ZSTD)",[str(source/'atoms.parquet'),str(target/'atoms.parquet')])
-    if (source/'model_validation.json').exists():shutil.copy2(source/'model_validation.json',target/'model_validation.json')
+    optional = ['model_validation.json']
+    reserve_files = ['reserve_context.parquet', 'reserve_validation.json']
+    if all((source / name).is_file() for name in reserve_files):
+        optional.extend(reserve_files)
+    for name in optional:
+        if (source / name).is_file():
+            shutil.copy2(source / name, target / name)
     files={p.name:dict(bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in target.iterdir() if p.is_file()}
-    manifest=dict(season=season,scope='Regular Season label only',public_sharing_approved=False,required=['atoms.parquet'],optional=['model_validation.json'],files=files,warning='Restricted derived event/lineup observations. Private storage only pending explicit sharing approval. This manifest does not grant publication permission.')
+    manifest=dict(season=season,scope='Regular Season label only',public_sharing_approved=False,required=['atoms.parquet'],optional=optional,files=files,warning='Restricted derived event/lineup observations. Private storage only pending explicit sharing approval. This manifest does not grant publication permission.')
     (target/'runtime-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     return manifest
 
