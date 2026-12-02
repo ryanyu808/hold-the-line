@@ -1,27 +1,27 @@
 # Hold the Line presentation
 
-Six slides, target **4:00**, hard stop **5:00**. The live demo follows separately.
+Aim to finish the six slides by **4:00**, including pauses and slide changes. The slides have a **5:00** cap. Start the 75-second dashboard walkthrough as soon as the slides end, and pause on the current view if a judge asks a question.
 
-## Slide 1 · 0:00–0:30
+## Slide 1 · 0:00–0:35
 
-When Isaac Okoro sits, should Chicago review lineups with Patrick Williams or without him first? That’s our Sixth Man challenge. We start with a named substitute and a decision a coach faces during the game. We define a reserve by whether he started that particular game.
+When Isaac Okoro goes to the bench, which lineups should Chicago review first? We looked at games where Patrick Williams came off the bench and asked a simple question. How did Chicago play with Williams on the floor compared with the minutes when both players sat? Hold the Line uses those past minutes to give the staff a starting point.
 
-## Slide 2 · 0:30–1:15
+## Slide 2 · 0:35–1:20
 
-With Okoro sitting, I’d review lineups without Williams first. Chicago’s scoring margin was about 29 points worse per 100 estimated possessions with Williams on the floor, across 48 matched games. The interval supports that direction. Teammates and coaching choices can also explain the gap.
+I’d start by reviewing the lineups without Williams. Across 48 games, Chicago’s scoring margin was about 29 points worse per 100 estimated possessions when Williams played with Okoro off. By scoring margin, I mean points scored minus points allowed. That tells us how the whole group played. Who else was on the floor and when those groups played could help explain the gap.
 
-## Slide 3 · 1:15–2:00
+## Slide 3 · 1:20–2:05
 
-We only use games where Chicago played both ways with Okoro off the floor. We compare minutes with a similar score, clock, and mix of starters and reserves on both teams. We put scoring on the same scale by using net points per 100 estimated possessions.
+We start with games where Chicago used both options while Okoro sat. We compare minutes with a similar score and time left, and a similar mix of starters and reserves on both teams. We also account for pace. Faster stretches give both teams more chances to score, so we put both groups on the same scale. That lets us compare how the groups scored and defended even when the pace differed.
 
-## Slide 4 · 2:00–2:40
+## Slide 4 · 2:05–2:45
 
-Here are two real fives from the full comparison. These two examples share four players. Williams is in the first and Zach Collins is in the second. The overall estimate pools many combinations. Start with those two groups on film and use the dashboard to see the actual opposing fives.
+Here’s what I’d pull up on film. These lineup examples share four players. Patrick Williams is in the group on the left, and Zach Collins is in the group on the right. These were the most used lineups on each side of the comparison. The overall result includes many other lineups from those games, and the dashboard shows who each group faced.
 
-## Slide 5 · 2:40–3:30
+## Slide 5 · 2:45–3:40
 
-In close games, the historical comparison still favors reviewing lineups without Williams first. In high-stakes situations, we get an estimate across 30 games, but the interval runs from minus 85.1 to plus 39.8. I’d keep both options open. High stakes means the win model is especially sensitive to a few points at that clock. We evaluated its calibration on a separate season.
+Now let’s change the situation. Across all minutes, I’d review lineups without Williams first. When the game is within five points, that call stays the same. High stakes looks at how much a few points would change the estimated chance of winning, given the score and time left. We have 30 matched games with those situations, and the results leave room for either option to do better. So I’d keep both options open and let the coach look at which lineup fits the moment.
 
-## Slide 6 · 3:30–4:00
+## Slide 6 · 3:40–4:00
 
-We used the organizer’s play-by-play, and AI assisted the analysis and development. I’ll switch to the dashboard and click Reset demo to pull up Chicago. Then we’ll see when the call changes.
+We used the organizer’s play-by-play, and AI helped us analyze the data and build the tool. I’ll switch to the dashboard, click Reset demo and show you how the call changes.
