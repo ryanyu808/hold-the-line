@@ -80,13 +80,13 @@ def situation_buttons():
     overtime.button("Overtime", on_click=set_situation, args=("Overtime", DEFAULT_MARGIN), width="stretch")
 
 
-def choose_starter(cat, team_slot, starter_slot):
+def choose_starter(cat, team_slot, starter_slot, demo_team="SAS", demo_starter="De'Aaron Fox"):
     teams = sorted(cat.team.unique())
-    team = team_slot.selectbox("Team", teams, index=teams.index("SAS") if "SAS" in teams else 0)
+    team = team_slot.selectbox("Team", teams, index=teams.index(demo_team) if demo_team in teams else 0)
     team_starters = cat[cat.team.eq(team)]
     choices = team_starters[team_starters.starts.ge(10)].anchor.tolist() or team_starters.anchor.tolist()
     anchor = starter_slot.selectbox(
-        "Starter off court", choices, index=choices.index("De'Aaron Fox") if "De'Aaron Fox" in choices else 0,
+        "Starter off court", choices, index=choices.index(demo_starter) if team == demo_team and demo_starter in choices else 0,
         key="anchor_" + team,
     )
     return team, anchor
@@ -118,7 +118,7 @@ if reserve_ready:
     if mode != "Compare reserve groups":
         st.caption(f"HOLD THE LINE · {season} regular season")
         team_slot, starter_slot, player_slot = st.columns(3)
-        team, anchor = choose_starter(cat, team_slot, starter_slot)
+        team, anchor = choose_starter(cat, team_slot, starter_slot, "CHI", "Isaac Okoro")
         a = atoms(team, anchor, season, data_version)
         show_reserve(a, processed, (season, data_version, team, anchor), player_slot)
         st.stop()

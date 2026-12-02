@@ -76,20 +76,21 @@ def test_named_reserve_is_default_and_filters_recompute():
         pytest.skip('Private reserve context not built')
     app = AppTest.from_file(str(ROOT / 'dashboard' / 'app.py'), default_timeout=60).run()
     assert not app.exception
-    assert app.title[0].value == 'Review lineups with Dylan Harper first'
-    assert any('+29.8 net points per 100 estimated possessions' in row.value for row in app.markdown)
-    assert app.expander[0].label == 'See the lineups'
-    assert any('With reserve' == metric.label for metric in app.metric)
+    assert [box.value for box in app.selectbox[:3]] == ['CHI', 'Isaac Okoro', 'Patrick Williams']
     assert [box.label for box in app.selectbox[:3]] == ['Team', 'Starter off court', 'Reserve']
+    assert app.title[0].value == 'Review lineups without Patrick Williams first'
+    assert app.expander[0].label == 'See the lineups'
     situation = next(item for item in app.get('segmented_control') if item.key == 'reserve_situation')
-    situation.set_value('Close game').run()
-    assert not app.exception
-    assert not any('+29.8 net points per 100 estimated possessions' in row.value for row in app.markdown)
-    situation.set_value('High stakes').run()
-    assert not app.exception and 'Too little evidence to make a call' in app.warning[0].value
-    assert any('140 min with Dylan Harper' in row.value and '39 min without' in row.value for row in app.caption)
-    situation.set_value('All minutes').run()
-    assert app.title[0].value == 'Review lineups with Dylan Harper first'
+    for label, result, games, call in [
+        ('All minutes', '-28.6', 48, 'Review lineups without Patrick Williams first'),
+        ('Close game', '-28.9', 35, 'Review lineups without Patrick Williams first'),
+        ('High stakes', '-8.7', 30, 'Keep both options open'),
+    ]:
+        situation.set_value(label).run()
+        assert not app.exception and not app.warning
+        assert app.title[0].value == call
+        assert any(f'{result} net points per 100 estimated possessions' in row.value for row in app.markdown)
+        assert any(f'{games} matched games' in row.value for row in app.caption)
     app.selectbox(key='reserve_period').set_value('Overtime').run()
     assert not app.exception and app.warning
     assert not app.metric

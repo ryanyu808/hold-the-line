@@ -8,6 +8,8 @@ The selected analytical cohort is **2025–26, Regular Season label only**. Mila
 
 ## Quick start
 
+For the Okoro and Patrick Williams demo, use the [teammate setup guide](docs/TEAM_SETUP.md) and [75-second rehearsal script](docs/LIVE_DEMO.md).
+
 Requires Python 3.12 or later (the tested release uses 3.12.14). The source-only GitHub checkout contains no organizer inputs or derived event files. Run from this repository folder:
 
 ```powershell

@@ -1,0 +1,68 @@
+# Run the Chicago demo on your laptop
+
+You’ll need **Git**, **Python 3.12**, access to our [private GitHub repo](https://github.com/ryanyu808/hold-the-line), and the two organizer-provided CSVs listed below.
+
+### 1. Get the latest code
+
+First time:
+
+```sh
+git clone https://github.com/ryanyu808/hold-the-line.git
+cd hold-the-line
+```
+
+If you already cloned it, open a terminal in that folder and run `git switch main` followed by `git pull --ff-only origin main`. If GitHub shows a 404, sign in with the account that has access or ask Ryan for an invite.
+
+### 2. Set up Python
+
+**Windows (PowerShell)**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps -e .
+```
+
+**macOS (Terminal)**
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-lock.txt
+.venv/bin/python -m pip install --no-deps -e .
+```
+
+### 3. Add the data and start the dashboard
+
+Create a `data/raw` folder inside the repo and copy these two files from the organizer’s drive into it. Keep the filenames as shown.
+
+- `data/raw/2025-2026_combined_stats.csv`
+- `data/raw/2024-2025_combined_stats.csv`
+
+**Windows (PowerShell)**
+
+```powershell
+.\.venv\Scripts\python.exe -m holdtheline.build
+.\.venv\Scripts\python.exe -m holdtheline.reserve_context
+.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8504
+```
+
+**macOS (Terminal)**
+
+```sh
+.venv/bin/python -m holdtheline.build
+.venv/bin/python -m holdtheline.reserve_context
+.venv/bin/python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8504
+```
+
+Run both build commands the first time. If you already built the app for the Harper demo, restart Streamlit after pulling and reuse your existing processed data. Leave the terminal running while you practice. If the app only shows the reserve-group view, check that the reserve context command completed and restart Streamlit.
+
+### 4. Check the demo
+
+Open [http://127.0.0.1:8504](http://127.0.0.1:8504) in a fresh tab. The top row should already show **CHI → Isaac Okoro → Patrick Williams** and **All minutes** should be selected. Leave **More filters** at its defaults.
+
+1. **All minutes** shows **−28.6 net points per 100 estimated possessions** with Williams versus without across **48 matched games**. The call is **Review lineups without Patrick Williams first**.
+2. Open **See the lineups** to inspect the teammate and opposing fives, then close it.
+3. **Close game** shows the same coaching call across **35 matched games**.
+4. **High stakes** shows **−8.7** across **30 matched games** and changes the call to **Keep both options open**. End here during the demo. To reset for another rehearsal, click **All minutes**.
+
+Use the [75-second click-by-click script](https://github.com/ryanyu808/hold-the-line/blob/main/docs/LIVE_DEMO.md) to practice what to say and when to click.

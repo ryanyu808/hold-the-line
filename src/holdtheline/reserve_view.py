@@ -37,7 +37,8 @@ def show_reserve(atoms, processed, selection, player_slot):
         st.warning("No substitutes played in the available starter-off sample.")
         return
 
-    player = player_slot.selectbox("Reserve", choices)
+    default_reserve = "Patrick Williams" if selection[2:] == ("CHI", "Isaac Okoro") else choices[0]
+    player = player_slot.selectbox("Reserve", choices, index=choices.index(default_reserve) if default_reserve in choices else 0)
     wp = validation.get("win_probability", {})
     situations = ["All minutes", "Close game"]
     if wp.get("usable"):
