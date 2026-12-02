@@ -1,0 +1,41 @@
+# Hold the Line judge Q&A
+
+Practice the three main answers out loud. Start with the short answer. Use the details below it if a judge asks you to go deeper. Ryan can pull up the relevant view while the speaker answers.
+
+## Three answers to practice
+
+### What does “28.6 lower” mean? (Slide 2)
+
+> When Isaac Okoro sat, Chicago’s scoring margin was 28.6 points lower per 100 estimated possessions with Patrick Williams on the floor than with both players off. That’s how the team played across 48 matched games.
+
+**If they ask whether Williams caused the gap.** It’s a team number. Scoring margin is points scored minus points allowed, and who else played and when the coach used each lineup can affect it. We use the gap to decide which film to review first.
+
+**If they ask whether one game drove it.** Dropping each game one at a time gave the same direction. When we removed minutes with either team ahead by more than 20 points, the gap was smaller and the 95% interval included zero. The full sample’s interval was **−50.4 to −9.4** points per 100 estimated possessions.
+
+### Does that mean you’d play Collins instead of Williams? (Slide 4)
+
+> We show the most played five from each group. They share four players, so Williams and Zach Collins stand out when you put the lineups side by side. They’re two examples to watch on film. The scoring gap comes from all matched lineups.
+
+**If they ask for a head-to-head comparison.** Those two fives alone had too little comparable playing time to make a call. The overall comparison still favored the group without Williams after we dropped the pictured Collins lineup.
+
+### Why does High stakes say “Keep both options open”? (Slide 5)
+
+> High stakes looks at regulation minutes when a few points could swing the estimated chance of winning. We had 30 matched games, and the range leaves room for either group to have the better scoring margin. I’d keep both options open.
+
+**If they point to −8.7.** That estimate leans toward the group without Williams. The 95% interval from **−85.1 to +39.8** still includes zero, so the data leave the better option unclear. Click **Comparison details** to show the estimate and range.
+
+## Likely follow-up questions
+
+**How did you make the comparison fair?** We start with games where Chicago played both options while Okoro sat. We compare minutes with similar scores, time left, and mixes of starters and reserves. The individual players can vary.
+
+**Why estimated possessions?** We estimate pace for each period and apply it to the time each lineup played. That puts the scoring margins on the same scale, even when a group played in faster periods. Short stretches can differ from the period’s average pace.
+
+**What’s the difference between Close game and High stakes?** Close game keeps minutes within five points. High stakes uses the score and regulation clock to find moments when a small scoring swing would move the win estimate. The same score gap can matter more or less depending on the clock.
+
+**How did you check the win estimate?** We trained and calibrated the win model on organizer data from 2024–25 and checked it on 1,162 games from 2025–26. It helps choose the High stakes moments. The lineup comparison still measures scoring margin.
+
+**What does “Too little evidence to make a call” mean?** The selected filters leave too little comparable time or too few games. I’d broaden the filters. “Keep both options open” means we had enough time to estimate the gap and the range still leaves either direction possible.
+
+**What data and tools did you use?** We used the organizer’s play-by-play. The lineup results come from games labeled Regular Season in 2025–26. AI helped with analysis, coding, and drafting. The figures come from the data and can be reproduced. [AI disclosure](../docs/AI_DISCLOSURE.md)
+
+[Live demo script](https://github.com/ryanyu808/hold-the-line/blob/main/docs/LIVE_DEMO.md) · [Speaking script](SPEAKING_SCRIPT.md) · [Method and Chicago checks](../docs/RESERVE_EVALUATION.md)

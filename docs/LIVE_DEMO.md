@@ -9,4 +9,4 @@ Start after the [slides](../presentation/HOLD_THE_LINE.pptx). Aim for **75 secon
 | 36–51 sec | Click **Close game**. Point to the coaching call. | “Within five points, the call stays the same. I’d still review lineups without Williams first.” |
 | 51–75 sec | Click **High stakes**. Point to **Keep both options open** and **30 matched games**. | “High stakes looks at regulation minutes. Here the historical comparison leaves the better option unclear, so I’d keep both options open.” |
 
-End on **High stakes**. If you haven’t reached **Close game** by 45 seconds, skip straight to **High stakes**. Click **Reset demo** to rehearse again. For Q&A, open **Comparison details** for the estimate, the 95% interval, and the matched playing time.
+End on **High stakes**. If you haven’t reached **Close game** by 45 seconds, skip straight to **High stakes**. Click **Reset demo** to rehearse again. For Q&A, open **Comparison details** for the estimate, the 95% interval, and the matched playing time. [Judge Q&A practice sheet](../presentation/JUDGE_QA.md)
