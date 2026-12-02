@@ -1,6 +1,7 @@
 """Streamlit view for evaluating a named substitute."""
 
 import json
+import html
 
 import duckdb
 import streamlit as st
@@ -21,6 +22,23 @@ def reserve_result(selection, context_version, player, period, margin, opponent,
     )
 
 
+def featured_fives(result):
+    on_lineup, on_minutes = next(iter(result["on_fives"].items()))
+    off_lineup, off_minutes = next(iter(result["off_fives"].items()))
+    on, off = on_lineup.split("|"), off_lineup.split("|")
+    shared = [name for name in on if name in off]
+    rows = ["| With reserve | Without reserve |", "| --- | --- |"]
+    rows.extend(f"| {html.escape(name)} | {html.escape(name)} |" for name in shared)
+    rows.extend(
+        f"| **{html.escape(left)}** | **{html.escape(right)}** |"
+        for left, right in zip(
+            (name for name in on if name not in shared), (name for name in off if name not in shared)
+        )
+    )
+    rows.append(f"| {on_minutes:.1f} matched min | {off_minutes:.1f} matched min |")
+    return "\n".join(rows)
+
+
 def show_reserve(atoms, processed, selection, player_slot):
     context = processed / "reserve_context.parquet"
     try:
@@ -38,7 +56,11 @@ def show_reserve(atoms, processed, selection, player_slot):
         return
 
     default_reserve = "Patrick Williams" if selection[2:] == ("CHI", "Isaac Okoro") else choices[0]
-    player = player_slot.selectbox("Reserve", choices, index=choices.index(default_reserve) if default_reserve in choices else 0)
+    team, starter = selection[2:]
+    player = player_slot.selectbox(
+        "Reserve", choices, index=choices.index(default_reserve) if default_reserve in choices else 0,
+        key=f"reserve_{team}_{starter}",
+    )
     wp = validation.get("win_probability", {})
     situations = ["All minutes", "Close game"]
     if wp.get("usable"):
@@ -54,7 +76,7 @@ def show_reserve(atoms, processed, selection, player_slot):
         period = st.selectbox("Period", ["All periods", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"], key="reserve_period")
         opponent = st.selectbox("Opponent team", ["All opponents", *sorted(atoms.opponent_team.unique())], key="reserve_opponent")
         exact = st.checkbox(
-            "Match exact opposing five",
+            "Match exact opposing five", key="reserve_exact_opponents",
             help="The default compares shared situations with the same opposing reserve mix (0–2 or 3+).",
         )
     margin = "Within 5" if situation == "Close game" else "All margins"
@@ -80,7 +102,10 @@ def show_reserve(atoms, processed, selection, player_slot):
                 f"Review lineups without {player} first" if result["hi"] < 0 else "Keep both options open"
             )
             st.title(action)
-            st.markdown(f"**{result['difference']:+.1f} net points per 100 estimated possessions** with {player} versus without")
+            if result["lo"] > 0 or result["hi"] < 0:
+                side = "with" if result["lo"] > 0 else "without"
+                st.markdown(f"Lineups {side} {player} performed better in comparable historical minutes.")
+            st.markdown(f"With {player} minus without · **{result['difference']:+.1f} net points per 100 estimated possessions**")
             st.caption(f"{result['games']} matched games · 95% interval {result['lo']:+.1f} to {result['hi']:+.1f}")
         if situation == "High stakes" and "high_on_minutes" in result:
             st.caption(
@@ -90,12 +115,18 @@ def show_reserve(atoms, processed, selection, player_slot):
 
     if "on_fives" in result:
         with lineups.expander("See the lineups"):
+            st.caption("Most-played five on each side · Different players in bold")
+            st.markdown(featured_fives(result))
             left, right = st.columns(2)
             for column, side, label in ((left, "on", "With reserve"), (right, "off", "Without reserve")):
                 column.markdown(f"**{label}**")
-                for caption, name in (("Teammate units", f"{side}_fives"), ("Opposing fives", f"opposing_{side}")):
-                    column.caption(caption)
-                    for lineup, minutes in result[name].items():
+                for caption, fives in (
+                    ("Other teammate units", list(result[f"{side}_fives"].items())[1:]),
+                    ("Opposing fives", result[f"opposing_{side}"].items()),
+                ):
+                    if fives:
+                        column.caption(caption)
+                    for lineup, minutes in fives:
                         column.text(f"{' · '.join(lineup.split('|'))} · {minutes:.1f} min")
     if "games" in result or "reason" in result:
         with st.expander("Comparison details"):

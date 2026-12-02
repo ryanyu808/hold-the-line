@@ -80,6 +80,10 @@ def test_named_reserve_is_default_and_filters_recompute():
     assert [box.label for box in app.selectbox[:3]] == ['Team', 'Starter off court', 'Reserve']
     assert app.title[0].value == 'Review lineups without Patrick Williams first'
     assert app.expander[0].label == 'See the lineups'
+    table = app.expander[0].markdown[0].value
+    assert '| Ayo Dosunmu | Ayo Dosunmu |' in table
+    assert '| **Patrick Williams** | **Zach Collins** |' in table
+    assert any('Lineups without Patrick Williams performed better' in row.value for row in app.markdown)
     situation = next(item for item in app.get('segmented_control') if item.key == 'reserve_situation')
     for label, result, games, call in [
         ('All minutes', '-28.6', 48, 'Review lineups without Patrick Williams first'),
@@ -94,3 +98,16 @@ def test_named_reserve_is_default_and_filters_recompute():
     app.selectbox(key='reserve_period').set_value('Overtime').run()
     assert not app.exception and app.warning
     assert not app.metric
+    app.selectbox[2].set_value(next(x for x in app.selectbox[2].options if x != 'Patrick Williams')).run()
+    app.selectbox[1].set_value(next(x for x in app.selectbox[1].options if x != 'Isaac Okoro')).run()
+    app.selectbox[0].set_value('GSW').run()
+    app.selectbox(key='reserve_opponent').set_value(app.selectbox(key='reserve_opponent').options[1]).run()
+    app.checkbox(key='reserve_exact_opponents').check().run()
+    next(button for button in app.button if button.label == 'Reset demo').click().run()
+    assert not app.exception
+    assert [box.value for box in app.selectbox[:3]] == ['CHI', 'Isaac Okoro', 'Patrick Williams']
+    assert next(item for item in app.get('segmented_control') if item.key == 'reserve_situation').value == 'All minutes'
+    assert app.selectbox(key='reserve_period').value == 'All periods'
+    assert app.selectbox(key='reserve_opponent').value == 'All opponents'
+    assert not app.checkbox(key='reserve_exact_opponents').value
+    assert app.title[0].value == 'Review lineups without Patrick Williams first'
