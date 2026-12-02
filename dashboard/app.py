@@ -1,8 +1,10 @@
 import html
 import json
+import logging
 import os
 import sys
 from pathlib import Path
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import duckdb
@@ -127,8 +129,13 @@ if not all((processed / name).is_file() for name in RUNTIME_FILES):
         settings = private_runtime_settings()
         if settings is not None:
             provision_runtime(processed, settings)
-    except Exception:
+    except Exception as error:
         # Connection errors may contain credentials or signed URLs.
+        logging.getLogger(__name__).warning(
+            "Private runtime initialization failed (%s%s)",
+            type(error).__name__,
+            f", HTTP {error.code}" if isinstance(error, HTTPError) else "",
+        )
         st.error("The private runtime is unavailable. Contact the dashboard administrator.")
         st.stop()
 if not atom_path.exists():
