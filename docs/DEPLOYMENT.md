@@ -1,10 +1,10 @@
 # Deployment handoff — Phase 4
 
-## Current boundary
+## Current deployment
 
-The production app is verified locally at `http://127.0.0.1:8501`. There is no hosted judge URL. GitHub authentication has been restored; the private source-only repository is `https://github.com/ryanyu808/hold-the-line`. The final audit records its verified commit and visibility. The original evidence repository is intentionally not connected to that remote because its history contains detailed derived observations.
+The [public judge dashboard](https://hold-the-line-usc.streamlit.app/) runs on Streamlit Community Cloud and opens without signing in. The app reads the three Chicago demo runtime files from a separate private GitHub repository using a read-only credential stored in Streamlit secrets. The [public project repository](https://github.com/ryanyu808/hold-the-line) contains the app source and presentation.
 
-Milan confirmed on the reply recorded November 30 that all supplied seasons and Cup games are permitted, including for training/validation. The one-season scope blocker is closed. The brief requires a hosted dashboard, which is the basis for showing derived findings and observed lineups; raw and event-level files remain private. See `DATA_SCOPE.md` for this interpretation. Hosting still needs an authorized account, private runtime provisioning and a verified URL. The last capability audit found hosting connectors disabled and no Docker engine; those operational checks must be revisited when hosting is authorized. No paid service has been provisioned. The user submits the competition form.
+The current dashboard uses the 2025–26 Regular Season label. Raw CSVs and event-level files remain private. See [Data scope](DATA_SCOPE.md) for the organizer’s scope clarification.
 
 ## Required private runtime
 
@@ -17,7 +17,7 @@ Milan confirmed on the reply recorded November 30 that all supplied seasons and 
 
 The prepared Parquet is approximately 8 MB and contains only accepted Regular Season-labeled observations. It remains detailed derived organizer data. Raw CSVs, full events, games, model snapshots, evidence dumps and the private archive are unnecessary for serving. Prepare a local private bundle with `python -m holdtheline.runtime .work/runtime-release`; the destination must be new. A regression check confirms it reproduces the full SAS/Fox evidence exactly. Preparation does not publish or authorize sharing.
 
-## Minimal remaining actions
+## Alternate host setup
 
 1. Use the declared 2025–26 Regular Season-labeled cohort for the current release. All supplied seasons and Cup games are permitted; expanding the displayed cohort is optional and requires renewed validation. Keep raw/event-level data private and limit the hosted interface to the competition's intended derived findings and lineup evidence.
 2. Authorize an existing Python/Docker hosting account with private storage or a read-only mounted directory. Keep runtime provisioning separate from the source-only GitHub repository. The owner must approve any paid plan or charges.

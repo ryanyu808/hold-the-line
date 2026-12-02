@@ -1,29 +1,56 @@
 import json,zipfile,xml.etree.ElementTree as ET
 import pytest
 from holdtheline.config import ROOT
-from holdtheline.evidence import prepare
+from holdtheline.evidence import get_atoms, prepare
+from holdtheline.reserves import add_context, compare_reserve
 
 def deck():
     p=ROOT/'presentation/HOLD_THE_LINE.pptx'
-    if not p.exists():pytest.skip('Private presentation is omitted from the source-only checkout.')
+    if not p.exists():pytest.skip('Presentation file is not available.')
     return zipfile.ZipFile(p)
 
 def texts(z,part):
     return ' '.join(t.text or '' for t in ET.fromstring(z.read(part)).iter() if t.tag.endswith('}t'))
 
-def test_deck_headline_chart_and_notes_match_saved_outputs():
+def test_deck_headline_lineups_and_notes_match_williams_view():
+    data = ROOT / 'data/processed/2025-2026'
+    context = data / 'reserve_context.parquet'
+    if not context.exists():
+        pytest.skip('Private reserve context not built')
+    validation = json.loads((data / 'reserve_validation.json').read_text())
+    wp = validation['win_probability']
+    observed = add_context(get_atoms('CHI', 'Isaac Okoro'), context)
+    selections = (observed, 'Patrick Williams', 'All periods', 'All margins',
+                  'All opponents', wp['higher_leverage_threshold'])
+    result = compare_reserve(*selections)
+    close = compare_reserve(observed, 'Patrick Williams', 'All periods', 'Within 5',
+                            'All opponents', wp['higher_leverage_threshold'])
+    high = compare_reserve(*selections, higher_only=True)
     with deck() as z:
-        s=json.loads((ROOT/'data/processed/2025-2026/demo.json').read_text())['summary'];p=s['comparisons'][0]
-        t=texts(z,'ppt/slides/slide4.xml')
-        for v in [-p['difference'],-p['hi'],-p['lo']]:assert f'+{v:.2f}' in t
-        ns={'c':'http://schemas.openxmlformats.org/drawingml/2006/chart'}
-        chart=ET.fromstring(z.read('ppt/slides/charts/chart1.xml'))
-        vals=[float(x.text) for x in chart.findall('.//c:ser/c:val/c:numRef/c:numCache/c:pt/c:v',ns)]
-        assert vals==pytest.approx([.07,1.76])
-        assert 'ppt/embeddings/chart-data-snapshot-001.xlsx' in z.namelist()
-        assert len([n for n in z.namelist() if n.startswith('ppt/notesSlides/notesSlide') and n.endswith('.xml')])==6
-        assert all(x in texts(z,'ppt/notesSlides/notesSlide4.xml') for x in ['1.69','0.44','3.06'])
-        assert 'role varies by game' in texts(z,'ppt/slides/slide5.xml')
+        assert 'Patrick Williams' in texts(z, 'ppt/slides/slide1.xml')
+        headline = texts(z, 'ppt/slides/slide2.xml')
+        assert result['difference'] < 0
+        assert f"{abs(result['difference']):.1f} fewer net points" in headline
+        headline_notes = texts(z, 'ppt/notesSlides/notesSlide2.xml')
+        for key in ('lo', 'hi'):
+            assert f"{result[key]:+.1f}".replace('-', '−') in headline_notes
+        assert f"{result['games']} matched games" in headline
+        assert 'per 100 estimated possessions' in headline.lower()
+        lineups = texts(z, 'ppt/slides/slide4.xml')
+        for side in ('on_fives', 'off_fives'):
+            assert all(player in lineups for player in next(iter(result[side])).split('|'))
+        leverage = texts(z, 'ppt/slides/slide5.xml')
+        assert 'Keep both options open' in leverage
+        leverage_notes = texts(z, 'ppt/notesSlides/notesSlide5.xml')
+        for comparison in (result, close, high):
+            assert f"{comparison['games']} matched games" in leverage
+            assert f"{comparison['difference']:+.1f}".replace('-', '−') in leverage_notes
+        for key in ('lo', 'hi'):
+            assert f"{high[key]:+.1f}".replace('-', '−') in leverage_notes
+        assert len([n for n in z.namelist() if n.startswith(
+            'ppt/notesSlides/notesSlide') and n.endswith('.xml')]) == 6
+        assert '3:40–4:00' in texts(z, 'ppt/notesSlides/notesSlide6.xml')
+
 
 def test_card_roles_are_observed_not_player_positions(fox):
     saved=json.loads((ROOT/'data/processed/2025-2026/demo.json').read_text())

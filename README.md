@@ -4,6 +4,8 @@
 
 Which substitute lineups should a coach review for the minutes a starter is off the court? The dashboard compares actual lineups with and without a named reserve, using estimated possessions, comparable game situations and model-based leverage. The reserve-group view compares different mixes of starters and reserves.
 
+[Open the live dashboard](https://hold-the-line-usc.streamlit.app/). Click **Reset demo** to load Chicago with Isaac Okoro off and Patrick Williams selected. The [presentation PDF](presentation/HOLD_THE_LINE.pdf) walks through the same example.
+
 The selected analytical cohort is **2025–26, Regular Season label only**. Milan confirmed that all supplied seasons and in-season tournament games are permitted, including for training and out-of-sample validation; outside basketball data is prohibited. Cup, play-in and playoff labels remain outside the current estimates by analytical choice. See `docs/DATA_SCOPE.md`.
 
 ## Quick start
@@ -51,16 +53,16 @@ These values describe this season's observed personnel and situations. They do n
 - `dashboard/app.py`: interactive app with actual observed units and opponent personnel.
 - `tests/`: source, basketball, uncertainty, leakage and interface checks.
 - `docs/METHODOLOGY.md`: metric, exclusions, model gates and interpretation.
-- `docs/DEPLOYMENT.md`: local and hosting handoff; current publishing blockers.
+- `docs/DEPLOYMENT.md`: current hosting and local fallback.
 - `docs/AI_DISCLOSURE.md`: AI assistance and team responsibilities.
 - `reports/`: private local discovery, execution evidence and release audit; omitted from the source-only remote.
-- `presentation/`: private local deck, PDF and rehearsal materials; omitted from the source-only remote pending sharing approval.
+- `presentation/`: slide deck, PDF and four-minute speaking script.
 - `data/raw/`, `data/processed/`: local restricted inputs and derived artifacts, excluded from Git.
 
 ## Current delivery boundary
 
-Local application and analytical pipeline are functional. GitHub authentication was restored during Phase 4. A separate source-only private repository is prepared for publication; it does not carry the local evidence history. No public dashboard or competition submission has been published. The named reserve view uses estimated period pace and a win-probability model that passed held-out calibration checks. The secondary reserve-group view uses clock rates. See `docs/STATISTICAL_DEFENSE.md` and the private local release audit for remaining submission dependencies.
+The public dashboard runs on Streamlit Community Cloud. This public repository contains the code, documentation and presentation. The named reserve view uses estimated period pace and a win-probability model that passed held-out calibration checks. The secondary reserve-group view uses clock rates. See [Statistical defense](docs/STATISTICAL_DEFENSE.md) for interpretation.
 
 Raw files and event-level artifacts stay private. The brief's required hosted dashboard is the basis for showing derived findings and observed-lineup evidence; unrestricted raw-data redistribution is not assumed. The private handoff archive contains local derived data for the team and must not be made public.
 
-The serving app needs only approved `atoms.parquet` data; `model_validation.json` is optional. Prepare a private regular-label-only bundle with `python -m holdtheline.runtime .work/runtime-release`. Mount it privately under `data/processed/2025-2026/`; preparation does not grant public-sharing permission. Full integration tests also require local events, games, demonstration and model artifacts produced by the rebuild steps. Without data, run `python -m pytest tests/test_possession.py tests/test_ingestion.py` for the parser/schema smoke checks.
+The hosted Chicago demo serves from three private files: `atoms.parquet`, `reserve_context.parquet` and `reserve_validation.json`. Full local integration tests also require events, games, demonstration and model artifacts produced by the rebuild steps. For a checkout without the supplied data, run `python -m pytest tests/test_possession.py tests/test_ingestion.py` for the parser and schema checks.
