@@ -28,13 +28,15 @@ MARGINS = [DEFAULT_MARGIN, "Within 5", "6–10", "11–20", "21+"]
 
 
 @st.cache_resource(show_spinner=False)
-def provision_runtime(destination):
+def provision_runtime(destination, _settings):
+    fetch_runtime(destination, _settings)
+
+
+def private_runtime_settings():
     try:
-        settings = st.secrets.get("private_runtime")
+        return st.secrets.get("private_runtime")
     except st.errors.StreamlitSecretNotFoundError:
-        return
-    if settings is not None:
-        fetch_runtime(destination, settings)
+        return None
 
 
 def scouting_header(season, show_reset=False):
@@ -122,7 +124,9 @@ processed = ROOT / "data" / "processed" / season
 atom_path = processed / "atoms.parquet"
 if not all((processed / name).is_file() for name in RUNTIME_FILES):
     try:
-        provision_runtime(processed)
+        settings = private_runtime_settings()
+        if settings is not None:
+            provision_runtime(processed, settings)
     except Exception:
         # Connection errors may contain credentials or signed URLs.
         st.error("The private runtime is unavailable. Contact the dashboard administrator.")
