@@ -1,10 +1,10 @@
 # Statistical defense audit — Phase 4
 
-This document describes the reserve-group view and its earlier diagnostic models. See [Evaluating an individual substitute](RESERVE_EVALUATION.md) for the default dashboard view, estimated-possession rates, and separate-season win-probability validation.
+The Chicago demo uses the default named substitute view. [Evaluating an individual substitute](RESERVE_EVALUATION.md) explains its matched rates, win model validation, and checks of the Chicago result. This document covers the separate reserve-group view and its earlier diagnostic models.
 
 ## What the finding supports
 
-The fixed SAS/Fox comparison describes observed team scoring while Fox was absent in games he started. It pools actual units by game-specific starter continuity. The saved paired contrast is `R_family2 − R_family3 = +1.6871996939` net points per four clock minutes, with percentile game-bootstrap interval `[+0.4412166525,+3.0565819653]`. The exact point estimates and 2,500-draw intervals now match the production dashboard, deck and saved demonstration.
+The fixed SAS/Fox comparison describes observed team scoring while Fox was absent in games he started. It pools actual units by game-specific starter continuity. The saved paired contrast is `R_family2 − R_family3 = +1.6871996939` net points per four clock minutes, with percentile game-bootstrap interval `[+0.4412166525,+3.0565819653]`. The estimates and 2,500-draw intervals match **Compare reserve groups** and the saved SAS/Fox demonstration.
 
 The interval excludes zero under the implemented resampling assumptions. It does not establish a causal substitution benefit, a probability of winning, an individual reserve's value, or the effect of the next four minutes. It is exploratory and pointwise, conditional on the selected grouping, sample, shared cells and fixed reference weights. Analytical choices and subgroup searches are not covered by a multiplicity correction. Retaining the earlier SAS demonstration reduces outcome-based scenario selection; it does not create preregistration.
 
@@ -24,7 +24,7 @@ Support gates (100 minutes/15 positive-exposure games; five minutes/three games 
 
 | Claim | Local source | Audit |
 |---|---|---|
-| +1.69 paired difference; +0.44 to +3.06 interval | `data/processed/2025-2026/demo.json`, comparisons[0] with sign reversed | App figure/headline tests and deck values checked |
+| +1.69 paired difference; +0.44 to +3.06 interval | `data/processed/2025-2026/demo.json`, comparisons[0] with sign reversed | App figure and headline tests |
 | Family estimates +1.76 and +0.07; 384.6/685.4 minutes, 66/67 games | Same file, summary.families | Display-to-output checks |
 | 1,158.4 absence minutes, 67 games | Same file, summary | Scope/absence assertions |
 | Actual five 1; Harper/Johnson reserves | Source atoms for selected five, game-specific starters | Source-derived card-role check |
@@ -37,7 +37,7 @@ Support gates (100 minutes/15 positive-exposure games; five minutes/three games 
 
 These source files stay local. The source-only GitHub release omits event/lineup Parquet, evidence JSON/CSV, original PDFs, local test logs and historical evidence commits. Rebuilding from approved supplied data is required for full integration tests.
 
-## Official requirement gaps
+## Limits of the reserve-group view
 
 - **Unmet:** validated possession-based pace normalization. Rates are clock-based and pace sensitive.
 - **Unmet:** calibrated win-probability leverage. Close-score contexts are descriptive proxies and are not labeled leverage.

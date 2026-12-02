@@ -28,6 +28,11 @@ def add_context(atoms, context_path):
     return data
 
 
+def most_played_fives(atoms, field):
+    minutes = atoms.groupby(field).seconds.sum() / 60
+    return minutes[minutes.gt(0)].nlargest(2).to_dict()
+
+
 def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
                     exact_opponent=False, reps=2000, *, higher_only=False):
     """Standardize to shared clock, score, reserve count and opposition contexts."""
@@ -71,19 +76,24 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     matched = observed.loc[shared]
     detail = view[pd.MultiIndex.from_frame(view[groups]).isin(matched.index)]
     seconds = matched.seconds.sum()
-    games = detail.loc[detail.seconds.gt(0), "game_id"].nunique()
+    time_rows = detail[detail.seconds.gt(0)]
+    side_games = time_rows.groupby("on").game_id.nunique().reindex([False, True], fill_value=0)
     coverage = (seconds / totals.replace(0, np.nan)).fillna(0)
+    exposure = matched.possessions
+    side_possessions = exposure.sum()
     result = {
-        **deployment, "games": games, "on_minutes": float(seconds[True] / 60),
-        "off_minutes": float(seconds[False] / 60), "on_coverage": float(coverage[True]),
+        **deployment, "games": time_rows.game_id.nunique(),
+        "eligible_on_minutes": float(totals[True] / 60), "eligible_off_minutes": float(totals[False] / 60),
+        "on_minutes": float(seconds[True] / 60), "off_minutes": float(seconds[False] / 60),
+        "on_games": int(side_games[True]), "off_games": int(side_games[False]),
+        "on_possessions": float(side_possessions[True]), "off_possessions": float(side_possessions[False]),
+        "on_coverage": float(coverage[True]),
         "off_coverage": float(coverage[False]),
     }
-    side_games = detail[detail.seconds.gt(0)].groupby("on").game_id.nunique().reindex([False, True], fill_value=0)
     if side_games.min() < 10 or seconds.min() < 40 * 60 or coverage.min() < 0.20:
         return {**result, "reason": "Too little comparable playing time. Broaden the filters."}
 
     # The harmonic mean limits the influence of cells with short comparison exposure.
-    exposure = matched.possessions
     weights = 2 * exposure[True] * exposure[False] / exposure.sum(axis=1)
     weights /= weights.sum()
     weighted_rates = (100 * matched.net / exposure).mul(weights, axis=0).sum()
@@ -99,14 +109,13 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     denominators, outcomes = (boot @ grid.to_numpy()).reshape(reps, 2, len(matched), 2).transpose(1, 0, 2, 3)
     draws = 100 * (outcomes / denominators * weights.to_numpy()[None, :, None]).sum(axis=1)
     lo, hi = np.quantile(draws[:, 1] - draws[:, 0], [0.025, 0.975])
-    with_player = detail[detail.on].groupby("lineup").seconds.sum().nlargest(2) / 60
-    without_player = detail[~detail.on].groupby("lineup").seconds.sum().nlargest(2) / 60
-    opposing_on = detail[detail.on].groupby("opponent").seconds.sum().nlargest(2) / 60
-    opposing_off = detail[~detail.on].groupby("opponent").seconds.sum().nlargest(2) / 60
+    with_player, without_player = time_rows[time_rows.on], time_rows[~time_rows.on]
     return {
         **result, "difference": float(weighted_rates[True] - weighted_rates[False]),
         "lo": float(lo), "hi": float(hi), "on_rate": float(weighted_rates[True]),
-        "off_rate": float(weighted_rates[False]), "on_fives": with_player.to_dict(),
-        "off_fives": without_player.to_dict(),
-        "opposing_on": opposing_on.to_dict(), "opposing_off": opposing_off.to_dict(),
+        "off_rate": float(weighted_rates[False]),
+        "on_fives": most_played_fives(with_player, "lineup"),
+        "off_fives": most_played_fives(without_player, "lineup"),
+        "opposing_on": most_played_fives(with_player, "opponent"),
+        "opposing_off": most_played_fives(without_player, "opponent"),
     }

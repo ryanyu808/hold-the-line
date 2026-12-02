@@ -83,21 +83,33 @@ def test_named_reserve_is_default_and_filters_recompute():
     table = app.expander[0].markdown[0].value
     assert '| Ayo Dosunmu | Ayo Dosunmu |' in table
     assert '| **Patrick Williams** | **Zach Collins** |' in table
-    assert any('Lineups without Patrick Williams performed better' in row.value for row in app.markdown)
+    assert any('comparable past minutes' in row.value for row in app.markdown)
+    assert any('result includes all matched lineups' in row.value for row in app.expander[0].caption)
     situation = next(item for item in app.get('segmented_control') if item.key == 'reserve_situation')
-    for label, result, games, call in [
-        ('All minutes', '-28.6', 48, 'Review lineups without Patrick Williams first'),
-        ('Close game', '-28.9', 35, 'Review lineups without Patrick Williams first'),
-        ('High stakes', '-8.7', 30, 'Keep both options open'),
+    for label, headline, estimate, interval, games, call in [
+        ('All minutes', '28.6 lower', '-28.6', '-50.4 to -9.4', 48, 'Review lineups without Patrick Williams first'),
+        ('Close game', '28.9 lower', '-28.9', '-65.8 to -0.9', 35, 'Review lineups without Patrick Williams first'),
+        ('High stakes', 'Unclear', '-8.7', '-85.1 to +39.8', 30, 'Keep both options open'),
     ]:
         situation.set_value(label).run()
         assert not app.exception and not app.warning
         assert app.title[0].value == call
         score = next(row.proto.body for row in app.get('html') if 'class="scout-score"' in row.proto.body)
-        assert f'>{result}<' in score and 'Net points per 100 estimated possessions' in score
+        assert f'>{headline}<' in score and 'Team scoring margin' in score
         assert any(f'{games} matched games' in row.value for row in app.caption)
+        details = next(panel for panel in app.expander if panel.label == 'Comparison details')
+        assert any(f'With minus without was {estimate}' in row.value and interval in row.value for row in details.caption)
+        assert any('reserves are on the floor' in row.value for row in details.caption)
+        assert any('Share of eligible minutes matched' in row.value for row in details.markdown)
+    situation.set_value('All minutes').run()
+    app.checkbox(key='reserve_exact_opponents').check().run()
+    assert not app.exception and app.warning and not app.metric
+    assert any('same five opposing players' in row.value for row in app.caption)
+    app.checkbox(key='reserve_exact_opponents').uncheck().run()
+    situation.set_value('High stakes').run()
     app.selectbox(key='reserve_period').set_value('Overtime').run()
     assert not app.exception and app.warning
+    assert 'High stakes covers regulation' in app.warning[0].value
     assert not app.metric
     app.selectbox[2].set_value(next(x for x in app.selectbox[2].options if x != 'Patrick Williams')).run()
     app.selectbox[1].set_value(next(x for x in app.selectbox[1].options if x != 'Isaac Okoro')).run()

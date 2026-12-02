@@ -39,6 +39,44 @@ def featured_fives(result):
     return "\n".join(rows)
 
 
+def show_comparison_details(result, player, exact_opponent, higher_only):
+    with st.expander("Comparison details"):
+        st.caption(
+            "Opponent matching uses the same five opposing players." if exact_opponent else
+            "Opponent matching groups lineups by how many reserves are on the floor (0–2 or 3+)."
+        )
+        if "difference" in result:
+            left, right = st.columns(2)
+            left.metric(f"With {player}", f"{result['on_rate']:+.1f}")
+            right.metric(f"Without {player}", f"{result['off_rate']:+.1f}")
+            st.caption(
+                f"With minus without was {result['difference']:+.1f}. "
+                f"The 95% interval was {result['lo']:+.1f} to {result['hi']:+.1f}. "
+                "These rates and differences are net points per 100 estimated possessions."
+            )
+        if "games" in result:
+            st.markdown("\n".join([
+                f"| Playing time while the starter sat | With {player} | Without {player} |",
+                "| --- | ---: | ---: |",
+                f"| Eligible minutes | {result['eligible_on_minutes']:.1f} | {result['eligible_off_minutes']:.1f} |",
+                f"| Matched minutes | {result['on_minutes']:.1f} | {result['off_minutes']:.1f} |",
+                f"| Share of eligible minutes matched | {result['on_coverage']:.0%} | {result['off_coverage']:.0%} |",
+                f"| Games with matched playing time | {result['on_games']} | {result['off_games']} |",
+                f"| Estimated possessions in matched minutes | {result['on_possessions']:,.0f} | {result['off_possessions']:,.0f} |",
+            ]))
+            st.caption(
+                "Eligible minutes come from games that used both options under these filters. "
+                "Only situations with enough playing time on both sides count as matched minutes."
+            )
+        if higher_only and "high_on_minutes" in result:
+            st.caption(
+                f"Before matching, {result['high_on_minutes']:.0f} minutes with {player} and "
+                f"{result['high_off_minutes']:.0f} without met the High stakes cutoff."
+            )
+        if "reason" in result:
+            st.caption(result["reason"])
+
+
 def show_reserve(atoms, processed, selection, player_slot, controls):
     context = processed / "reserve_context.parquet"
     try:
@@ -63,12 +101,19 @@ def show_reserve(atoms, processed, selection, player_slot, controls):
     )
     wp = validation.get("win_probability", {})
     situations = ["All minutes", "Close game"]
+    situation_help = (
+        "**All minutes** covers any score or period, including overtime.\n\n"
+        "**Close game** keeps moments within five points, including overtime."
+    )
     if wp.get("usable"):
         situations.append("High stakes")
+        situation_help += (
+            "\n\n**High stakes** keeps regulation moments when a few points would swing "
+            "the estimated chance of winning. Any quarter can qualify."
+        )
     situation = controls.segmented_control(
         "Game situation", situations, default="All minutes", required=True, key="reserve_situation",
-        help="Close game means within five points. High stakes means a few points would move the modeled chance of winning substantially.",
-        width="stretch",
+        help=situation_help, width="stretch",
     )
     decision = st.container()
     lineups = st.container(key="scouting_lineups")
@@ -77,13 +122,13 @@ def show_reserve(atoms, processed, selection, player_slot, controls):
         opponent = st.selectbox("Opponent team", ["All opponents", *sorted(atoms.opponent_team.unique())], key="reserve_opponent")
         exact = st.checkbox(
             "Match exact opposing five", key="reserve_exact_opponents",
-            help="The default compares shared situations with the same opposing reserve mix (0–2 or 3+).",
+            help="Require the same five opposing players. The default matches by opposing reserve mix (0–2 or 3+).",
         )
     margin = "Within 5" if situation == "Close game" else "All margins"
     threshold = wp["higher_leverage_threshold"] if wp.get("usable") else None
+    higher_only = situation == "High stakes"
     result = reserve_result(
-        selection, version_key, player, period, margin, opponent, threshold, exact,
-        situation == "High stakes", reserve_atoms,
+        selection, version_key, player, period, margin, opponent, threshold, exact, higher_only, reserve_atoms,
     )
     with decision:
         active = []
@@ -95,41 +140,41 @@ def show_reserve(atoms, processed, selection, player_slot, controls):
             active.append("Exact opposing five")
         if active:
             st.caption(" · ".join(active))
-        if "reason" in result:
+        if higher_only and period == "Overtime":
+            st.warning("High stakes covers regulation. Choose a quarter or All periods in More filters.")
+        elif "reason" in result:
             st.warning("Too little evidence to make a call.")
         else:
-            action = f"Review lineups with {player} first" if result["lo"] > 0 else (
-                f"Review lineups without {player} first" if result["hi"] < 0 else "Keep both options open"
-            )
+            favors_with = result["lo"] > 0 and result["difference"] > 0
+            favors_without = result["hi"] < 0 and result["difference"] < 0
+            if favors_with or favors_without:
+                action = f"Review lineups {'with' if favors_with else 'without'} {player} first"
+                takeaway = "Based on how the team scored and defended in comparable past minutes."
+                direction = "higher" if favors_with else "lower"
+                score_text = f"{abs(result['difference']):.1f} {direction}"
+                score_unit = "<br>Points per 100 estimated possessions"
+            else:
+                action = "Keep both options open"
+                takeaway = "The historical comparison leaves the better option unclear."
+                score_text = "Unclear"
+                score_unit = ""
             with st.container(key="scouting_result"):
                 call, score = st.columns([1.8, 1], gap="medium")
                 call.html('<p class="scout-kicker">Coaching call</p>')
                 call.title(action, anchor=False)
-                if result["lo"] > 0 or result["hi"] < 0:
-                    side = "with" if result["lo"] > 0 else "without"
-                    call.markdown(f"Lineups {side} {player} performed better in comparable historical minutes.")
-                else:
-                    call.markdown("The 95% interval includes zero.")
+                call.markdown(takeaway)
                 score.html(
                     '<div class="scout-score">'
-                    f'<p class="scout-kicker">With {html.escape(player)} minus without</p>'
-                    f'<p class="scout-number">{result["difference"]:+.1f}</p>'
-                    '<p class="scout-unit">Net points per 100 estimated possessions</p>'
+                    '<p class="scout-kicker">Team scoring margin</p>'
+                    f'<p class="scout-number">{score_text}</p>'
+                    f'<p class="scout-unit">With {html.escape(player)} vs. without{score_unit}</p>'
                     '</div>'
                 )
-                score.caption(
-                    f"{result['games']} matched games · 95% interval "
-                    f"{result['lo']:+.1f} to {result['hi']:+.1f}"
-                )
-        if situation == "High stakes" and "high_on_minutes" in result:
-            st.caption(
-                f"Higher leverage before matching · {result['high_on_minutes']:.0f} min with "
-                f"{player} · {result['high_off_minutes']:.0f} min without"
-            )
+                score.caption(f"{result['games']} matched games")
 
     if "on_fives" in result:
         with lineups.expander("See the lineups"):
-            st.caption("Most-played five on each side · Different players in bold")
+            st.caption("Most played five on each side. The result includes all matched lineups.")
             st.markdown(featured_fives(result))
             left, right = st.columns(2)
             for column, side, label in ((left, "on", "With reserve"), (right, "off", "Without reserve")):
@@ -142,42 +187,30 @@ def show_reserve(atoms, processed, selection, player_slot, controls):
                         column.caption(caption)
                     for lineup, minutes in fives:
                         column.text(f"{' · '.join(lineup.split('|'))} · {minutes:.1f} min")
-    if "games" in result or "reason" in result:
-        with st.expander("Comparison details"):
-            if "difference" in result:
-                left, right = st.columns(2)
-                left.metric("With reserve", f"{result['on_rate']:+.1f}")
-                right.metric("Without reserve", f"{result['off_rate']:+.1f}")
-                st.caption("Net points per 100 estimated possessions")
-            if "games" in result:
-                st.caption(
-                    f"{result['games']} matched games · {result['on_minutes']:.1f} min with "
-                    f"({result['on_coverage']:.0%} of eligible time) · {result['off_minutes']:.1f} min without "
-                    f"({result['off_coverage']:.0%} of eligible time)"
-                )
-            if "reason" in result:
-                st.caption(result["reason"])
+    show_comparison_details(result, player, exact, higher_only and period != "Overtime")
     if not wp.get("usable"):
         st.caption("The win-probability model did not clear the evaluation thresholds for this season.")
     with st.expander("How the comparison works"):
         st.write(
-            "Both options come from games where this player appeared as a reserve while the selected starter was off. "
-            "The 95% interval comes from reweighting whole games. "
-            "We start with games that contain both options. Both rates use the same mix of first or second half, "
-            "early or late in the quarter, score band, reserve mix and opposing reserve mix or exact five. "
-            "Both options need at least 40 matched minutes, 20% coverage and 10 matched games in total. "
-            "Historical lineup differences can reflect teammates, "
-            "opponents and why the coach chose the substitution."
+            "Starters and reserves are assigned for each game. In the games we use, the selected starter "
+            "opened the game and the reserve played some minutes while that starter sat. The without group "
+            "pools lineups where both players were off the court."
         )
         st.write(
-            "Estimated possessions use quarter pace from shot attempts, weighted free throws, "
-            "turnovers and offensive rebounds. Pace is applied to the time each lineup played in that quarter."
+            "Both options must have playing time in the same games. We compare a common mix of clock, score "
+            "and rotation situations across those games. Each option needs at least 40 matched minutes, "
+            "20% of its eligible minutes and 10 games with matched time. Teammates and coaching choices can vary."
+        )
+        st.write(
+            "Team scoring margin is points scored minus points allowed. We estimate possessions using average "
+            "period pace. The 95% interval reweights whole games 2,000 times with the same matched situations and "
+            "the same situation weights."
         )
         if wp.get("usable"):
             st.write(
-                f"The model trained and calibrated on {wp['training_season']} games. "
-                f"It was evaluated on {wp['evaluation_games']:,} games in the displayed season. "
-                f"Higher leverage requires a {wp['higher_leverage_threshold']:.1%} model swing "
-                "between two points down and two points up from the selected score. "
-                "Model-based leverage applies to regulation."
+                f"High stakes keeps regulation moments where the estimated win chance moves by at least "
+                f"{100 * threshold:.1f} percentage points between two points below and two above the current margin. "
+                "High stakes changes which moments count. The comparison still uses scoring margin. "
+                f"The win model used {wp['training_season']} games and was checked on "
+                f"{wp['evaluation_games']:,} games from the displayed season."
             )

@@ -18,10 +18,20 @@ def test_named_reserve_uses_game_specific_roles_pace_and_support():
     # R is a starter here, so this game must not affect the reserve result.
     rows.extend({**row, "game_id": "different-role", "starters": "A|B|C|D|R", "pf": 80}
                 for row in rows[:2])
+    # Both sides score once with zero elapsed time. The without side has a score-only five.
+    rows.extend([
+        {**rows[0], "lineup": "A|B|C|D|X", "seconds": 0, "pf": 1, "pa": 0},
+        {**rows[1], "seconds": 0, "pf": 1, "pa": 0},
+    ])
     atoms = pd.DataFrame(rows)
     assert "R" in reserve_catalog(atoms)
     comparison = compare_reserve(atoms, "R", "All periods", "All margins", "All opponents", .1)
     assert comparison["games"] == 12
+    assert comparison["on_games"] == comparison["off_games"] == 12
+    assert comparison["eligible_off_minutes"] == comparison["off_minutes"] == 48
+    assert comparison["off_possessions"] == pytest.approx(96)
+    assert comparison["off_rate"] == pytest.approx(100 / 96)
+    assert comparison["off_fives"] == {"A|B|C|D|S": 48}
     assert comparison["difference"] == pytest.approx(50)
     assert comparison["lo"] == pytest.approx(50)
     assert comparison["hi"] == pytest.approx(50)

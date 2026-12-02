@@ -14,15 +14,15 @@ I’d start by reviewing the lineups without Williams. Across 48 games, Chicago�
 
 ## Slide 3 · 1:20–2:05 · Speaker 2
 
-We start with games where Chicago used both options while Okoro sat. We compare minutes with a similar score and time left, and a similar mix of starters and reserves on both teams. We also account for pace. Faster stretches give both teams more chances to score, so we put both groups on the same scale. That lets us compare how the groups scored and defended even when the pace differed.
+We start with games where Chicago used both options while Okoro sat. We compare minutes with a similar score, time left, and mix of starters and reserves on both teams. The individual players can vary. We also account for pace. Faster stretches give both teams more chances to score, so we put both groups on the same scale.
 
 ## Slide 4 · 2:05–2:45 · Speaker 2
 
-Here’s what I’d pull up on film. These lineup examples share four players. Patrick Williams is in the group on the left, and Zach Collins is in the group on the right. These were the most used lineups on each side of the comparison. The overall result includes many other lineups from those games, and the dashboard shows who each group faced. Next, we’ll see how the situation changes the call.
+Here’s what I’d pull up on film. These lineup examples share four players. Patrick Williams is in the group on the left, and Zach Collins is in the group on the right. These were the most played fives in each group. The overall result pools all the comparable lineups. Next, we’ll see how the game situation changes the call.
 
 ## Slide 5 · 2:45–3:40 · Speaker 3
 
-Now let’s change the situation. Across all minutes, I’d review lineups without Williams first. When the game is within five points, that call stays the same. High stakes looks at how much a few points would change the estimated chance of winning, given the score and time left. We have 30 matched games with those situations, and the results leave room for either option to do better. So I’d keep both options open and let the coach look at which lineup fits the moment.
+Across all minutes, I’d review lineups without Williams first. When the game is within five points, that call stays the same. High stakes looks at regulation moments when a few points could swing the estimated chance of winning. In those 30 matched games, the comparison leaves the better option unclear. I’d keep both options open and look at which lineup fits the moment.
 
 ## Slide 6 · 3:40–4:00 · Speaker 3
 
