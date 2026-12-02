@@ -123,8 +123,12 @@ def test_named_reserve_is_default_and_filters_recompute(caplog):
     assert not app.exception and not app.warning
     assert 'also had its value set via the Session State API' not in caplog.text
     assert [box.value for box in app.selectbox[:3]] == ['CHI', 'Isaac Okoro', 'Patrick Williams']
-    assert next(item for item in app.get('segmented_control') if item.key == 'reserve_situation').value == 'All minutes'
-    assert app.selectbox(key='reserve_period').value == 'All periods'
-    assert app.selectbox(key='reserve_opponent').value == 'All opponents'
-    assert not app.checkbox(key='reserve_exact_opponents').value
+    reset_situation = next(item for item in app.get('segmented_control') if item.label == 'Game situation')
+    assert reset_situation.key != situation.key and reset_situation.value == 'All minutes'
+    assert next(box for box in app.selectbox if box.label == 'Period').value == 'All periods'
+    assert next(box for box in app.selectbox if box.label == 'Opponent team').value == 'All opponents'
+    assert not app.checkbox[0].value
     assert app.title[0].value == 'Review lineups without Patrick Williams first'
+    reset_situation.set_value('Close game').run()
+    assert not app.exception and not app.warning and not app.checkbox[0].value
+    assert any('35 matched games' in row.value for row in app.caption)

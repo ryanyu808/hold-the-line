@@ -98,22 +98,17 @@ def situation_buttons():
 
 
 def reset_demo():
-    # Let each widget restore its own default from the current dataset.
-    for key in (
-        "team_CHI", "anchor_CHI", "reserve_CHI_Isaac Okoro", "reserve_situation",
-        "reserve_period", "reserve_opponent", "reserve_exact_opponents",
-    ):
-        st.session_state.pop(key, None)
+    st.session_state.demo_reset = st.session_state.get("demo_reset", 0) + 1
 
 
-def choose_starter(cat, team_slot, starter_slot, demo_team="SAS", demo_starter="De'Aaron Fox"):
+def choose_starter(cat, team_slot, starter_slot, demo_team="SAS", demo_starter="De'Aaron Fox", *, key_suffix=""):
     teams = sorted(cat.team.unique())
-    team = team_slot.selectbox("Team", teams, index=teams.index(demo_team) if demo_team in teams else 0, key="team_" + demo_team)
+    team = team_slot.selectbox("Team", teams, index=teams.index(demo_team) if demo_team in teams else 0, key=f"team_{demo_team}{key_suffix}")
     team_starters = cat[cat.team.eq(team)]
     choices = team_starters[team_starters.starts.ge(10)].anchor.tolist() or team_starters.anchor.tolist()
     anchor = starter_slot.selectbox(
         "Starter off court", choices, index=choices.index(demo_starter) if team == demo_team and demo_starter in choices else 0,
-        key="anchor_" + team,
+        key=f"anchor_{team}{key_suffix}",
     )
     return team, anchor
 
@@ -159,9 +154,12 @@ if reserve_ready:
         scouting_header(season, show_reset=True)
         controls = st.container(key="scouting_controls")
         team_slot, starter_slot, player_slot = controls.columns([.75, 1.125, 1.125])
-        team, anchor = choose_starter(cat, team_slot, starter_slot, "CHI", "Isaac Okoro")
+        # New widget identities discard stale browser inputs after Reset demo.
+        reset_count = st.session_state.get("demo_reset", 0)
+        key_suffix = f"__{reset_count}" if reset_count else ""
+        team, anchor = choose_starter(cat, team_slot, starter_slot, "CHI", "Isaac Okoro", key_suffix=key_suffix)
         a = atoms(team, anchor, season, data_version)
-        show_reserve(a, processed, (season, data_version, team, anchor), player_slot, controls)
+        show_reserve(a, processed, (season, data_version, team, anchor), player_slot, controls, key_suffix=key_suffix)
         st.stop()
 
 with st.sidebar:

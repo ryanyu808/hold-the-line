@@ -75,7 +75,7 @@ def show_comparison_details(result, player, exact_opponent, higher_only):
             )
 
 
-def show_reserve(atoms, processed, selection, player_slot, controls):
+def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suffix=""):
     context = processed / "reserve_context.parquet"
     try:
         version = context.stat()
@@ -95,7 +95,7 @@ def show_reserve(atoms, processed, selection, player_slot, controls):
     team, starter = selection[2:]
     player = player_slot.selectbox(
         "Reserve", choices, index=choices.index(default_reserve) if default_reserve in choices else 0,
-        key=f"reserve_{team}_{starter}",
+        key=f"reserve_{team}_{starter}{key_suffix}",
     )
     wp = validation.get("win_probability", {})
     situations = ["All minutes", "Close game"]
@@ -110,16 +110,16 @@ def show_reserve(atoms, processed, selection, player_slot, controls):
             "the estimated chance of winning. Any quarter can qualify."
         )
     situation = controls.segmented_control(
-        "Game situation", situations, default="All minutes", required=True, key="reserve_situation",
+        "Game situation", situations, default="All minutes", required=True, key=f"reserve_situation{key_suffix}",
         help=situation_help, width="stretch",
     )
     decision = st.container()
     lineups = st.container(key="scouting_lineups")
     with st.expander("More filters"):
-        period = st.selectbox("Period", ["All periods", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"], key="reserve_period")
-        opponent = st.selectbox("Opponent team", ["All opponents", *sorted(atoms.opponent_team.unique())], key="reserve_opponent")
+        period = st.selectbox("Period", ["All periods", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"], key=f"reserve_period{key_suffix}")
+        opponent = st.selectbox("Opponent team", ["All opponents", *sorted(atoms.opponent_team.unique())], key=f"reserve_opponent{key_suffix}")
         exact = st.checkbox(
-            "Match exact opposing five", key="reserve_exact_opponents",
+            "Match exact opposing five", key=f"reserve_exact_opponents{key_suffix}",
             help="Require the same five opposing players. The default matches by opposing reserve mix (0–2 or 3+).",
         )
     margin = "Within 5" if situation == "Close game" else "All margins"
