@@ -51,7 +51,7 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
         if higher_only:
             view = view[higher].copy()
     if view.empty:
-        return {**deployment, "reason": "No reserve minutes in this situation. Broaden the filters."}
+        return {**deployment, "reason": "No eligible playing time under these filters."}
 
     seconds_at_state = view.rem - view.seconds / 2
     view["clock_band"] = np.where(view.period.gt(4), 4, (view.period - 1) // 2 * 2 + seconds_at_state.le(360))
@@ -68,7 +68,7 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     view = view[view.game_id.isin(both_games)]
     totals = view.groupby("on").seconds.sum().reindex([False, True], fill_value=0)
     if view.empty:
-        return {**deployment, "reason": "The same games did not contain both options in this situation. Broaden the filters."}
+        return {**deployment, "reason": "No game had playing time for both options under these filters."}
     cell_games = view.groupby(groups + ["on", "game_id"])[["seconds", "possessions", "net"]].sum()
     observed = cell_games.groupby(level=groups + ["on"]).sum().unstack("on", fill_value=0)
     game_counts = cell_games.seconds.gt(0).groupby(level=groups + ["on"]).sum().unstack("on", fill_value=0)
@@ -90,8 +90,14 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
         "on_coverage": float(coverage[True]),
         "off_coverage": float(coverage[False]),
     }
-    if side_games.min() < 10 or seconds.min() < 40 * 60 or coverage.min() < 0.20:
-        return {**result, "reason": "Too little comparable playing time. Broaden the filters."}
+    if matched.empty:
+        return {**result, "reason": "No game situations met the matching rules for both options."}
+    if seconds.min() < 40 * 60:
+        return {**result, "reason": "One option fell short of the 40 matched minutes required."}
+    if side_games.min() < 10:
+        return {**result, "reason": "One option had matched playing time in fewer than 10 games."}
+    if coverage.min() < 0.20:
+        return {**result, "reason": "Less than 20% of one option’s eligible playing time had a match."}
 
     # The harmonic mean limits the influence of cells with short comparison exposure.
     weights = 2 * exposure[True] * exposure[False] / exposure.sum(axis=1)

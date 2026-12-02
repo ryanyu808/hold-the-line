@@ -71,7 +71,7 @@ def test_demo_buttons_show_recommendation_uncertainty_and_no_evidence():
     assert '+1.69' in app.info[0].value
 
 
-def test_named_reserve_is_default_and_filters_recompute():
+def test_named_reserve_is_default_and_filters_recompute(caplog):
     if not (ROOT / 'data' / 'processed' / DEFAULT_SEASON / 'reserve_context.parquet').exists():
         pytest.skip('Private reserve context not built')
     app = AppTest.from_file(str(ROOT / 'dashboard' / 'app.py'), default_timeout=60).run()
@@ -104,6 +104,8 @@ def test_named_reserve_is_default_and_filters_recompute():
     situation.set_value('All minutes').run()
     app.checkbox(key='reserve_exact_opponents').check().run()
     assert not app.exception and app.warning and not app.metric
+    assert 'No game situations met the matching rules for both options' in app.warning[0].value
+    assert 'Try clearing a filter' in app.warning[0].value
     assert any('same five opposing players' in row.value for row in app.caption)
     app.checkbox(key='reserve_exact_opponents').uncheck().run()
     situation.set_value('High stakes').run()
@@ -116,8 +118,10 @@ def test_named_reserve_is_default_and_filters_recompute():
     app.selectbox[0].set_value('GSW').run()
     app.selectbox(key='reserve_opponent').set_value(app.selectbox(key='reserve_opponent').options[1]).run()
     app.checkbox(key='reserve_exact_opponents').check().run()
+    caplog.clear()
     next(button for button in app.button if button.label == 'Reset demo').click().run()
-    assert not app.exception
+    assert not app.exception and not app.warning
+    assert 'also had its value set via the Session State API' not in caplog.text
     assert [box.value for box in app.selectbox[:3]] == ['CHI', 'Isaac Okoro', 'Patrick Williams']
     assert next(item for item in app.get('segmented_control') if item.key == 'reserve_situation').value == 'All minutes'
     assert app.selectbox(key='reserve_period').value == 'All periods'

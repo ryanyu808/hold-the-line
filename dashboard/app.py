@@ -98,15 +98,12 @@ def situation_buttons():
 
 
 def reset_demo():
-    st.session_state.update({
-        "team_CHI": "CHI",
-        "anchor_CHI": "Isaac Okoro",
-        "reserve_CHI_Isaac Okoro": "Patrick Williams",
-        "reserve_situation": "All minutes",
-        "reserve_period": "All periods",
-        "reserve_opponent": "All opponents",
-        "reserve_exact_opponents": False,
-    })
+    # Let each widget restore its own default from the current dataset.
+    for key in (
+        "team_CHI", "anchor_CHI", "reserve_CHI_Isaac Okoro", "reserve_situation",
+        "reserve_period", "reserve_opponent", "reserve_exact_opponents",
+    ):
+        st.session_state.pop(key, None)
 
 
 def choose_starter(cat, team_slot, starter_slot, demo_team="SAS", demo_starter="De'Aaron Fox"):

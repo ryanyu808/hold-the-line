@@ -73,8 +73,6 @@ def show_comparison_details(result, player, exact_opponent, higher_only):
                 f"Before matching, {result['high_on_minutes']:.0f} minutes with {player} and "
                 f"{result['high_off_minutes']:.0f} without met the High stakes cutoff."
             )
-        if "reason" in result:
-            st.caption(result["reason"])
 
 
 def show_reserve(atoms, processed, selection, player_slot, controls):
@@ -143,7 +141,12 @@ def show_reserve(atoms, processed, selection, player_slot, controls):
         if higher_only and period == "Overtime":
             st.warning("High stakes covers regulation. Choose a quarter or All periods in More filters.")
         elif "reason" in result:
-            st.warning("Too little evidence to make a call.")
+            message = f"**Too little evidence to make a call.**\n\n{result['reason']}"
+            if active:
+                message += " Try clearing a filter in **More filters**."
+            elif situation != "All minutes":
+                message += " Try **All minutes** for a wider comparison."
+            st.warning(message)
         else:
             favors_with = result["lo"] > 0 and result["difference"] > 0
             favors_without = result["hi"] < 0 and result["difference"] < 0
