@@ -1,7 +1,7 @@
 """Streamlit view for evaluating a named substitute."""
 
-import json
 import html
+import json
 
 import duckdb
 import streamlit as st
@@ -39,7 +39,7 @@ def featured_fives(result):
     return "\n".join(rows)
 
 
-def show_reserve(atoms, processed, selection, player_slot):
+def show_reserve(atoms, processed, selection, player_slot, controls):
     context = processed / "reserve_context.parquet"
     try:
         version = context.stat()
@@ -65,13 +65,13 @@ def show_reserve(atoms, processed, selection, player_slot):
     situations = ["All minutes", "Close game"]
     if wp.get("usable"):
         situations.append("High stakes")
-    situation = st.segmented_control(
+    situation = controls.segmented_control(
         "Game situation", situations, default="All minutes", required=True, key="reserve_situation",
         help="Close game means within five points. High stakes means a few points would move the modeled chance of winning substantially.",
         width="stretch",
     )
     decision = st.container()
-    lineups = st.container()
+    lineups = st.container(key="scouting_lineups")
     with st.expander("More filters"):
         period = st.selectbox("Period", ["All periods", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"], key="reserve_period")
         opponent = st.selectbox("Opponent team", ["All opponents", *sorted(atoms.opponent_team.unique())], key="reserve_opponent")
@@ -101,12 +101,26 @@ def show_reserve(atoms, processed, selection, player_slot):
             action = f"Review lineups with {player} first" if result["lo"] > 0 else (
                 f"Review lineups without {player} first" if result["hi"] < 0 else "Keep both options open"
             )
-            st.title(action)
-            if result["lo"] > 0 or result["hi"] < 0:
-                side = "with" if result["lo"] > 0 else "without"
-                st.markdown(f"Lineups {side} {player} performed better in comparable historical minutes.")
-            st.markdown(f"With {player} minus without · **{result['difference']:+.1f} net points per 100 estimated possessions**")
-            st.caption(f"{result['games']} matched games · 95% interval {result['lo']:+.1f} to {result['hi']:+.1f}")
+            with st.container(key="scouting_result"):
+                call, score = st.columns([1.8, 1], gap="medium")
+                call.html('<p class="scout-kicker">Coaching call</p>')
+                call.title(action, anchor=False)
+                if result["lo"] > 0 or result["hi"] < 0:
+                    side = "with" if result["lo"] > 0 else "without"
+                    call.markdown(f"Lineups {side} {player} performed better in comparable historical minutes.")
+                else:
+                    call.markdown("The 95% interval includes zero.")
+                score.html(
+                    '<div class="scout-score">'
+                    f'<p class="scout-kicker">With {html.escape(player)} minus without</p>'
+                    f'<p class="scout-number">{result["difference"]:+.1f}</p>'
+                    '<p class="scout-unit">Net points per 100 estimated possessions</p>'
+                    '</div>'
+                )
+                score.caption(
+                    f"{result['games']} matched games · 95% interval "
+                    f"{result['lo']:+.1f} to {result['hi']:+.1f}"
+                )
         if situation == "High stakes" and "high_on_minutes" in result:
             st.caption(
                 f"Higher leverage before matching · {result['high_on_minutes']:.0f} min with "

@@ -93,7 +93,8 @@ def test_named_reserve_is_default_and_filters_recompute():
         situation.set_value(label).run()
         assert not app.exception and not app.warning
         assert app.title[0].value == call
-        assert any(f'{result} net points per 100 estimated possessions' in row.value for row in app.markdown)
+        score = next(row.proto.body for row in app.get('html') if 'class="scout-score"' in row.proto.body)
+        assert f'>{result}<' in score and 'Net points per 100 estimated possessions' in score
         assert any(f'{games} matched games' in row.value for row in app.caption)
     app.selectbox(key='reserve_period').set_value('Overtime').run()
     assert not app.exception and app.warning

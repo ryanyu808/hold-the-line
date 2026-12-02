@@ -1,0 +1,260 @@
+:root {
+    --scout-ink: #182637;
+    --scout-muted: #4a5b6d;
+    --scout-rule: #d4dde6;
+    --scout-accent: #234d74;
+    --scout-tint: #eaf1f8;
+    --scout-surface: #ffffff;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 71rem;
+    padding: 3.85rem 2.25rem 2.5rem;
+}
+
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {
+    gap: .7rem;
+}
+
+[data-testid="stSidebar"] {
+    border-right: 1px solid var(--scout-rule);
+}
+
+.st-key-scouting_masthead {
+    padding: 0 0 .8rem;
+    border-bottom: 1px solid var(--scout-rule);
+}
+
+.scout-brand .scout-wordmark {
+    margin: 0;
+    color: var(--scout-ink);
+    font-size: clamp(1.65rem, 3.85vw, 2.25rem);
+    font-weight: 750;
+    letter-spacing: -.03em;
+    line-height: 1.05;
+}
+
+.scout-brand .scout-season {
+    margin: .32rem 0 0;
+    color: var(--scout-muted);
+    font-size: .86rem;
+    line-height: 1.25;
+}
+
+.st-key-scouting_masthead [data-testid="stHorizontalBlock"] {
+    flex-wrap: nowrap;
+}
+
+.st-key-scouting_masthead [data-testid="stColumn"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.st-key-scouting_masthead [data-testid="stColumn"]:has([data-testid="stButton"]) {
+    flex: 0 0 8.25rem;
+    min-width: 8.25rem;
+}
+
+.st-key-scouting_masthead [data-testid="stButton"] button {
+    border-radius: .25rem;
+    border-color: var(--scout-rule);
+    background: var(--scout-surface);
+    color: var(--scout-ink);
+    white-space: nowrap;
+}
+
+.st-key-scouting_masthead [data-testid="stButton"] button:hover {
+    border-color: var(--scout-accent);
+    color: var(--scout-accent);
+}
+
+.st-key-scouting_controls {
+    gap: .58rem;
+    padding: .1rem 0 .26rem;
+}
+
+.st-key-scouting_controls [data-testid="stWidgetLabel"] p {
+    color: var(--scout-ink);
+    font-size: .87rem;
+    font-weight: 650;
+}
+
+.st-key-scouting_controls [data-testid="stButtonGroup"] button[role="radio"] {
+    border-color: var(--scout-rule);
+    font-weight: 650;
+}
+
+.st-key-scouting_controls [data-testid="stButtonGroup"] button[aria-checked="true"] {
+    z-index: 1;
+    border-color: var(--scout-accent);
+    background: var(--scout-accent);
+    color: var(--scout-surface);
+}
+
+.st-key-scouting_result {
+    padding: 1.02rem 1.35rem;
+    border: 1px solid var(--scout-rule);
+    border-left: 4px solid var(--scout-accent);
+    border-radius: .28rem;
+    background: var(--scout-surface);
+    color: var(--scout-ink);
+}
+
+.st-key-scouting_result [data-testid="stVerticalBlock"] {
+    gap: .35rem;
+}
+
+.st-key-scouting_result :is([data-testid="stMarkdownContainer"], [data-testid="stCaptionContainer"]) {
+    margin-bottom: 0;
+}
+
+.st-key-scouting_result [data-testid="stColumn"] + [data-testid="stColumn"] {
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--scout-rule);
+}
+
+.st-key-scouting_result .scout-kicker {
+    margin: 0;
+    color: var(--scout-muted);
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.st-key-scouting_result h1 {
+    padding: 0;
+    color: var(--scout-ink);
+    font-size: clamp(1.75rem, 3vw, 2.2rem);
+    letter-spacing: -.025em;
+    line-height: 1.07;
+    text-wrap: balance;
+}
+
+.st-key-scouting_result [data-testid="stMarkdownContainer"] p,
+.st-key-scouting_result [data-testid="stCaptionContainer"] p {
+    margin: 0;
+    color: var(--scout-muted);
+    font-size: .94rem;
+    line-height: 1.35;
+}
+
+.st-key-scouting_result .scout-number {
+    margin: .1rem 0 .14rem;
+    color: var(--scout-accent);
+    font-size: clamp(2.3rem, 5vw, 3.15rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.045em;
+    line-height: 1;
+}
+
+.st-key-scouting_result .scout-unit {
+    margin: 0;
+    color: var(--scout-ink);
+    font-size: .87rem;
+    font-weight: 650;
+    line-height: 1.2;
+}
+
+.st-key-scouting_result [data-testid="stCaptionContainer"] p {
+    font-size: .81rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-key-scouting_result [data-testid="stCaptionContainer"] {
+    opacity: 1;
+}
+
+[data-testid="stMain"] [data-testid="stExpander"] details {
+    border-color: var(--scout-rule);
+    border-radius: .25rem;
+}
+
+.st-key-scouting_lineups [data-testid="stExpander"] details {
+    background: var(--scout-surface);
+}
+
+.st-key-scouting_lineups summary {
+    font-weight: 700;
+}
+
+.st-key-scouting_lineups [data-testid="stExpanderDetails"] {
+    padding-top: .55rem;
+}
+
+.st-key-scouting_lineups [data-testid="stExpanderDetails"] > [data-testid="stVerticalBlock"] {
+    gap: .45rem;
+}
+
+.st-key-scouting_lineups [data-testid="stMarkdownContainer"] table {
+    width: 100%;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-key-scouting_lineups [data-testid="stMarkdownContainer"] :is(th, td) {
+    padding: .15rem .75rem;
+    line-height: 1.2;
+}
+
+.st-key-scouting_lineups [data-testid="stMarkdownContainer"] th {
+    background: #f0f3f6;
+    color: var(--scout-ink);
+    font-weight: 700;
+}
+
+.st-key-scouting_lineups [data-testid="stMarkdownContainer"] tr:has(strong) td {
+    background: var(--scout-tint);
+    color: var(--scout-ink);
+}
+
+.st-key-scouting_lineups [data-testid="stText"] pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.unit {
+    padding: .7rem 0;
+    border-bottom: 1px solid var(--scout-rule);
+}
+
+.unit .names {
+    font-size: 1.08rem;
+    line-height: 1.6;
+}
+
+.unit small {
+    color: var(--scout-muted);
+}
+
+[data-testid="stMetricValue"] {
+    font-size: 1.65rem;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 800px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 3.8rem 1rem 2rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .st-key-scouting_result [data-testid="stColumn"] + [data-testid="stColumn"] {
+        padding: .72rem 0 0;
+        border-top: 1px solid var(--scout-rule);
+        border-left: 0;
+    }
+
+    .st-key-scouting_result h1 {
+        text-wrap: wrap;
+    }
+}
+
+@media (max-width: 400px) {
+    .st-key-scouting_masthead [data-testid="stColumn"]:has([data-testid="stButton"]) {
+        flex-basis: 7.55rem;
+        min-width: 7.55rem;
+    }
+}

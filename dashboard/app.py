@@ -16,26 +16,28 @@ from holdtheline.evidence import (
 )
 from holdtheline.reserve_view import show_reserve
 
-st.set_page_config(page_title="Hold the Line", page_icon="🏀", layout="wide")
-st.markdown("""
-<style>
-.block-container{padding-top:3rem;max-width:1300px}
-[data-testid="stSidebar"]{background:#111c2e;border-right:1px solid #26344b}
-[data-testid="stMain"] h1{font-size:2.7rem;line-height:1.1;padding-bottom:.15rem}
-[data-testid="stMain"] h2{font-size:1.6rem;padding-top:0}
-[data-testid="stVerticalBlock"]{gap:.65rem}
-.unit{padding:.7rem 0;border-bottom:1px solid #253249}
-.unit .names{font-size:1.08rem;color:#edf2fa;line-height:1.6}.unit small{color:#a4b5cc}
-[data-testid="stMetricValue"]{font-size:1.6rem}
-@media(max-width:768px){.block-container{padding:3.5rem 1rem 2rem}}
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="Hold the Line", page_icon="🏀", layout="wide", initial_sidebar_state="collapsed")
+st.html(Path(__file__).with_name("scouting.css"))
 
 DEFAULT_PERIOD = "All periods"
 DEFAULT_MARGIN = "All margins"
 DEFAULT_OPPONENT = "All opponents"
 PERIODS = [DEFAULT_PERIOD, "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"]
 MARGINS = [DEFAULT_MARGIN, "Within 5", "6–10", "11–20", "21+"]
+
+
+def scouting_header(season, show_reset=False):
+    season_label = html.escape(season.replace("-", "–"))
+    with st.container(key="scouting_masthead"):
+        brand, actions = st.columns([4, 1], vertical_alignment="center")
+        brand.html(
+            '<div class="scout-brand">'
+            '<p class="scout-wordmark">Hold the Line</p>'
+            f'<p class="scout-season">{season_label} NBA regular season</p>'
+            '</div>'
+        )
+        if show_reset:
+            actions.button("Reset demo", on_click=reset_demo, width="stretch", icon=":material/restart_alt:")
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -128,13 +130,12 @@ if reserve_ready:
         default="Evaluate a substitute", selection_mode="single", key="analysis_view",
     )
     if mode != "Compare reserve groups":
-        heading, reset = st.columns([5, 1], vertical_alignment="center")
-        heading.caption(f"HOLD THE LINE · {season} regular season")
-        reset.button("Reset demo", on_click=reset_demo, width="stretch")
-        team_slot, starter_slot, player_slot = st.columns(3)
+        scouting_header(season, show_reset=True)
+        controls = st.container(key="scouting_controls")
+        team_slot, starter_slot, player_slot = controls.columns([.75, 1.125, 1.125])
         team, anchor = choose_starter(cat, team_slot, starter_slot, "CHI", "Isaac Okoro")
         a = atoms(team, anchor, season, data_version)
-        show_reserve(a, processed, (season, data_version, team, anchor), player_slot)
+        show_reserve(a, processed, (season, data_version, team, anchor), player_slot, controls)
         st.stop()
 
 with st.sidebar:
@@ -154,8 +155,8 @@ selection = (season, data_version, team, anchor, period, margin, opponent)
 score_situation = margin if margin == DEFAULT_MARGIN else f"{margin} points"
 situation = f"{period} · {score_situation} · {opponent} · {season} regular season"
 
-st.title("HOLD THE LINE")
-st.markdown(f"## {team} · {anchor} off court")
+scouting_header(season)
+st.title(f"{team} · {anchor} off court")
 st.caption(situation)
 situation_buttons()
 if not reserve_ready:
@@ -216,12 +217,12 @@ for r in result['families']:
     val=r['estimate'] if mode=='Common context' else r['raw_net4']
     if val is None:continue
     good=r['coverage']>=.5 and r['lo'] is not None
-    color='#63e6cc' if good else '#7e8fa8'
+    color='#234d74' if good else '#627387'
     if mode=='Common context' and r['lo'] is not None:
         fig.add_trace(go.Scatter(x=[r['lo'],r['hi']],y=[label,label],mode='lines+markers',line=dict(color=color,width=3),marker=dict(symbol='line-ns',size=13,line=dict(color=color,width=2)),showlegend=False,hovertemplate='95% interval endpoint: %{x:.2f}<extra></extra>'))
-    fig.add_trace(go.Scatter(x=[val],y=[label],mode='markers',marker=dict(size=15,color=color,line=dict(color='#0c1220',width=2)),name=label,showlegend=False,customdata=[[r['minutes'],r['games'],r['coverage']]],hovertemplate='%{y}<br>%{x:.2f} net pts / 4 min<br>%{customdata[0]:.1f} minutes · %{customdata[1]} games<br>%{customdata[2]:.0%} of minutes in shared contexts<extra></extra>'))
-fig.add_vline(x=0,line_width=1.5,line_dash='dot',line_color='#899ab2')
-fig.update_layout(height=220,paper_bgcolor='#0c1220',plot_bgcolor='#0c1220',font=dict(family='Arial',color='#e1e9f4',size=15),margin=dict(l=10,r=25,t=10,b=45),xaxis=dict(title='Net points / 4 minutes',zeroline=False,gridcolor='#26344b'),yaxis=dict(categoryorder='array',categoryarray=labels[::-1],gridcolor='#0c1220'))
+    fig.add_trace(go.Scatter(x=[val],y=[label],mode='markers',marker=dict(size=15,color=color,line=dict(color='#f7f9fb',width=2)),name=label,showlegend=False,customdata=[[r['minutes'],r['games'],r['coverage']]],hovertemplate='%{y}<br>%{x:.2f} net pts / 4 min<br>%{customdata[0]:.1f} minutes · %{customdata[1]} games<br>%{customdata[2]:.0%} of minutes in shared contexts<extra></extra>'))
+fig.add_vline(x=0,line_width=1.5,line_dash='dot',line_color='#66778a')
+fig.update_layout(height=220,paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(size=15),margin=dict(l=10,r=25,t=10,b=45),xaxis=dict(title='Net points / 4 minutes',zeroline=False,gridcolor='#d4dde6'),yaxis=dict(categoryorder='array',categoryarray=labels[::-1],showgrid=False))
 st.plotly_chart(fig,width='stretch',config={'displayModeBar':False})
 
 if mode == "Raw historical":
