@@ -15,6 +15,7 @@ from holdtheline.evidence import (
     reserve_details, select_atoms, summarize,
 )
 from holdtheline.reserve_view import show_reserve
+from holdtheline.private_runtime import RUNTIME_FILES, fetch_runtime
 
 st.set_page_config(page_title="Hold the Line", page_icon="🏀", layout="wide", initial_sidebar_state="collapsed")
 st.html(Path(__file__).with_name("scouting.css"))
@@ -24,6 +25,16 @@ DEFAULT_MARGIN = "All margins"
 DEFAULT_OPPONENT = "All opponents"
 PERIODS = [DEFAULT_PERIOD, "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"]
 MARGINS = [DEFAULT_MARGIN, "Within 5", "6–10", "11–20", "21+"]
+
+
+@st.cache_resource(show_spinner=False)
+def provision_runtime(destination):
+    try:
+        settings = st.secrets.get("private_runtime")
+    except st.errors.StreamlitSecretNotFoundError:
+        return
+    if settings is not None:
+        fetch_runtime(destination, settings)
 
 
 def scouting_header(season, show_reset=False):
@@ -109,6 +120,13 @@ def choose_starter(cat, team_slot, starter_slot, demo_team="SAS", demo_starter="
 season = os.environ.get("HTL_SEASON", DEFAULT_SEASON)
 processed = ROOT / "data" / "processed" / season
 atom_path = processed / "atoms.parquet"
+if not all((processed / name).is_file() for name in RUNTIME_FILES):
+    try:
+        provision_runtime(processed)
+    except Exception:
+        # Connection errors may contain credentials or signed URLs.
+        st.error("The private runtime is unavailable. Contact the dashboard administrator.")
+        st.stop()
 if not atom_path.exists():
     st.error("The analytical data has not been built. Run python -m holdtheline.build and python -m holdtheline.analyze.")
     st.stop()
