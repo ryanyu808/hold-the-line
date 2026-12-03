@@ -61,7 +61,7 @@ Run both build commands the first time. If you already built the app for the Har
 Open [http://127.0.0.1:8504](http://127.0.0.1:8504) in a fresh tab. In **Evaluate a substitute**, click **Reset demo** at the top right. Confirm **CHI → Isaac Okoro → Patrick Williams → All minutes**. This also restores the default period and opponent filters.
 
 1. **All minutes** shows **28.6 lower** under **Team scoring margin** across **48 matched games**. That’s with Williams versus without, per 100 estimated possessions. The call is **Review lineups without Patrick Williams first**.
-2. Open **See the lineups**. The four shared players line up across both columns. **Patrick Williams** and **Zach Collins** are bold in the last player row. Opposing fives are listed below. Close the panel before switching situations.
+2. Find **Lineup examples** in **Comparison summary**. The four shared players line up across both columns. **Patrick Williams** and **Zach Collins** are bold in the last player row. Opposing fives are listed below. Collapse the panel before switching situations.
 3. **Close game** shows the same coaching call across **35 matched games**.
 4. **High stakes** shows **Unclear** across **30 matched games** and changes the call to **Keep both options open**. You can show the **−8.7** estimate and its range in **Comparison details** if asked. End on **High stakes**. To rehearse again, close any open panels and click **Reset demo**.
 

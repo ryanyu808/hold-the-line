@@ -98,7 +98,7 @@ def test_named_reserve_is_default_and_filters_recompute(caplog):
     for label, headline, estimate, interval, games, call in [
         ('All minutes', '28.6 lower', '-28.6', '-50.4 to -9.4', 48, 'Review lineups without Patrick Williams first'),
         ('Close game', '28.9 lower', '-28.9', '-65.8 to -0.9', 35, 'Review lineups without Patrick Williams first'),
-        ('High stakes', '-8.7', '-8.7', '-85.1 to +39.8', 30, 'Direction uncertain'),
+        ('High stakes', 'Unclear', '-8.7', '-85.1 to +39.8', 30, 'Keep both options open'),
     ]:
         situation.set_value(label).run()
         assert not app.exception and not app.warning
@@ -201,7 +201,7 @@ def test_reserve_labels_and_broaden_preserve_personnel():
     assert app.warning and 'Insufficient comparable data to estimate' in app.warning[0].value
     assert not any('class="scout-score"' in row.proto.body for row in app.get('html'))
     assert 'Evidence availability' not in [panel.label for panel in app.expander]
-    assert 'More filters' not in [panel.label for panel in app.expander]
+    assert not next(panel for panel in app.expander if panel.label == 'More filters').proto.expanded
     assert any('Narrower filters may leave too little comparable data' in row.value for row in app.caption)
     app.button(key='broaden_reserve').click().run()
     assert not app.exception

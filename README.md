@@ -49,7 +49,7 @@ The December 2 update makes both analysis views easier to navigate and interpret
 - A basketball-inspired orange palette, player-name chips, and collapsible lineup examples improve readability.
 - Header help explains each view; the substitute view separates Comparison summary and Comparison details.
 - Black and gray reserve names indicate baseline evidence availability. Single-opponent filters are disabled because the current cohort cannot meet their game requirements.
-- Inconclusive estimates retain their numbers and intervals. Insufficient-data messages explain support failures, and Broaden comparison clears restrictive filters while keeping the selected players.
+- Inconclusive estimates and intervals remain available under Comparison details. Insufficient-data messages explain support failures, and Broaden comparison clears restrictive filters while keeping the selected players.
 - Consistent labels and shorter notes reduce jargon and repeated caveats.
 
 The statistical estimates, matching rules, evidence thresholds, and uncertainty methods are unchanged. The only analysis-helper addition checks existing support requirements without calculating performance rates or intervals.

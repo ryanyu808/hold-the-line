@@ -4,7 +4,11 @@ December 2, 2026 · Team handoff · Branch `fix/header-help`
 
 The default **Evaluate a substitute** view describes historical team lineup performance with versus without a named reserve while the selected starter sits. Supported comparisons are sparse, particularly under stricter filters. The dashboard now exposes that availability, preserves inconclusive numerical results, and provides recovery from unsupported filters. Evidence thresholds and directional-call rules are unchanged.
 
-## Changes ready for review
+## Follow-up before merge
+
+More filters now starts collapsed in both views. The substitute view leads with **Keep both options open** for uncertain results. The estimate and interval are available under **Comparison details**. All 46 tests passed with the required local artifacts.
+
+## Changes in the original branch review
 
 | Area | Implemented behavior |
 | --- | --- |

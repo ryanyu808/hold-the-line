@@ -182,8 +182,7 @@ a = atoms(team, anchor, season, data_version)
 with controls:
     st.markdown("**Game situation**")
     situation_buttons()
-    with st.container(key="reserve_more_filters"):
-        st.markdown("**More filters**")
+    with st.expander("More filters"):
         period_slot, margin_slot, opponent_slot = st.columns(3)
         period = period_slot.selectbox("Period", PERIODS, key="period")
         margin = margin_slot.selectbox("Score gap", MARGINS, key="margin",

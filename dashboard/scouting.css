@@ -336,12 +336,6 @@
     border-top: 4px solid var(--scout-orange);
 }
 
-.st-key-reserve_more_filters {
-    margin-top: .3rem;
-    padding-top: .65rem;
-    border-top: 1px solid var(--scout-rule);
-}
-
 /* Bookmark-style view tabs sit above the top divider and stay visible. */
 [data-testid="stHeader"] {
     display: none;

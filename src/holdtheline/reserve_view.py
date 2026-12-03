@@ -127,8 +127,7 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
         help=situation_help, width="stretch",
     )
     decision = st.container()
-    with controls.container(key="reserve_more_filters"):
-        st.markdown("**More filters**")
+    with controls.expander("More filters"):
         period_slot, opponent_slot, matching_slot = st.columns([1, 1, 1.3], vertical_alignment="bottom")
         st.caption("Narrower filters may leave too little comparable data. Opponent filtering is unavailable for this season.")
         period = period_slot.selectbox("Period", ["All periods", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"], key=f"reserve_period{key_suffix}")
@@ -213,10 +212,10 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                     score_text = f"{abs(result['difference']):.1f} {direction}"
                     score_unit = "<br>Points per 100 estimated possessions"
                 else:
-                    action = "Direction uncertain"
+                    action = "Keep both options open"
                     takeaway = "The interval includes zero, so neither option has a clear advantage."
-                    score_text = f"{result['difference']:+.1f}"
-                    score_unit = "<br>Points per 100 estimated possessions"
+                    score_text = "Unclear"
+                    score_unit = ""
                 with st.container(key="scouting_result"):
                     call, score = st.columns([1.8, 1], gap="medium")
                     call.html('<p class="scout-kicker">Film review starting point</p>')
@@ -229,7 +228,8 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                         f'<p class="scout-unit">With {html.escape(player)} vs. without{score_unit}</p>'
                         '</div>'
                     )
-                    score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
+                    if favors_with or favors_without:
+                        score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
                     score.caption(f"{result['games']} matched games")
                 st.caption("Historical team lineup results for film review. Teammates and coaching choices also affect these results.")
 
