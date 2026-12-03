@@ -28,4 +28,4 @@ Now look at High stakes. These are moments when a basket could make a big differ
 
 ## Slide 6 · 3:40–4:00 · Speaker 3
 
-Ryan will show how often Chicago turned it over with each lineup group. The dashboard compares turnover rates for any pairing with enough comparable minutes. For Chicago, What to watch gives four places to start on film.
+Ryan will start with Chicago. With Okoro on the bench, how often did the Bulls turn it over with and without Williams, and which clip should we watch first? Then Ryan will show which Spurs rotation to review first when Fox rests.
