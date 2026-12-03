@@ -104,19 +104,20 @@ def test_named_reserve_is_default_and_filters_recompute(caplog):
     for label, headline, estimate, interval, games, call in [
         ('All minutes', '28.6 lower', '-28.6', '-50.4 to -9.4', 48, 'Review lineups without Patrick Williams first'),
         ('Close game', '28.9 lower', '-28.9', '-65.8 to -0.9', 35, 'Review lineups without Patrick Williams first'),
-        ('High stakes', 'Unclear', '-8.7', '-85.1 to +39.8', 30, 'Keep both options open'),
+        ('High stakes', '8.7 lower', '-8.7', '-85.1 to +39.8', 30, 'Keep both options open'),
     ]:
         situation.set_value(label).run()
         assert not app.exception and not app.warning
         assert app.title[0].value == call
         score = next(row.proto.body for row in app.get('html') if 'class="scout-score"' in row.proto.body)
-        assert f'>{headline}<' in score and 'Matched scoring margin difference' in score
+        assert f'>{headline}<' in score and 'team scoring margin gap' in score.lower()
         assert any(f'{games} matched games' in row.value for row in app.caption)
         summary = app.get('tab')[0]
         assert any(f'95% interval: {interval}' in row.value for row in summary.caption)
-        if headline == 'Unclear':
+        if label == 'High stakes':
             assert 'Points per 100 estimated possessions' in score
-            assert any(f'Estimated difference (with minus without): {estimate}' in row.value for row in summary.caption)
+            assert any('leans toward the minutes when both Isaac Okoro and Patrick Williams were on the bench' in row.value for row in summary.markdown)
+            assert any('Either option could have the better scoring margin' in row.value for row in summary.markdown)
         details = app.get('tab')[1]
         assert any(f'With minus without was {estimate}' in row.value and interval in row.value for row in details.caption)
         assert any('reserves are on the floor' in row.value for row in details.caption)
@@ -198,7 +199,7 @@ def test_reserve_labels_and_broaden_preserve_personnel():
     assert 'Patrick Williams' in reserves.options and 'Tre Jones' in reserves.options
     assert all(' — ' not in label for label in reserves.options)
     rendered = '\n'.join(row.proto.body for row in app.get('html'))
-    assert 'Black: estimate available' in rendered and 'Gray: insufficient data' in rendered
+    assert 'Black: enough data to compare' in rendered and 'Gray: too little data' in rendered
     assert '[role="option"][data-key="0"] { color: #111111' in rendered
     tre_index = reserves.options.index('Tre Jones')
     assert f'[role="option"][data-key="{tre_index}"] {{ color: #737373' in rendered

@@ -136,6 +136,63 @@ def show_comparison_details(result, player, exact_opponent, higher_only, *, show
         )
 
 
+def show_reserve_summary(result, starter, player):
+    """Explain the comparison and its uncertainty in plain language."""
+    difference = result["difference"]
+    low, high = result["lo"], result["hi"]
+    favors_with = low > 0 and difference > 0
+    favors_without = high < 0 and difference < 0
+    resolved = favors_with or favors_without
+
+    if favors_with:
+        action = f"Review lineups with {player} first"
+        takeaway = f"With {starter} on the bench, the team had a better scoring margin when {player} played."
+    elif favors_without:
+        action = f"Review lineups without {player} first"
+        takeaway = f"The team had a better scoring margin when both {starter} and {player} were on the bench."
+    else:
+        action = "Keep both options open"
+        if difference < 0:
+            takeaway = f"The estimate leans toward the minutes when both {starter} and {player} were on the bench."
+        elif difference > 0:
+            takeaway = f"The estimate leans toward the minutes when {player} played while {starter} was on the bench."
+        else:
+            takeaway = f"The estimate is even for both lineups while {starter} was on the bench."
+
+    strength = "" if resolved else "Estimated "
+    if difference == 0:
+        score_text = "0.0 difference"
+    else:
+        direction = "higher" if difference > 0 else "lower"
+        score_text = f"{abs(difference):.1f} {direction}"
+
+    with st.container(key="scouting_result"):
+        call, score = st.columns([1.8, 1], gap="medium")
+        call.html('<p class="scout-kicker">Which lineups to review</p>')
+        call.title(action, anchor=False)
+        call.markdown(takeaway)
+        if not resolved:
+            explanation = (
+                "Either option could have the better scoring margin."
+                if low < 0 < high else "The two options could have the same scoring margin."
+            )
+            call.markdown(f"**Why it’s uncertain:** The 95% interval includes zero, which means no difference. {explanation}")
+        call.caption(
+            f"We compare {player} playing and sitting, with {starter} on the bench in both groups."
+        )
+        score.html(
+            '<div class="scout-score">'
+            f'<p class="scout-kicker">{strength}team scoring margin gap</p>'
+            f'<p class="scout-number">{score_text}</p>'
+            f'<p class="scout-unit">{html.escape(player)} playing vs. on the bench<br>'
+            'Points per 100 estimated possessions</p>'
+            '</div>'
+        )
+        score.caption(f"95% interval: {low:+.1f} to {high:+.1f}")
+        score.caption(f"{result['games']} matched games")
+        call.caption("Scoring margin is points scored minus points allowed. A possession is roughly one turn with the ball.")
+
+
 def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suffix=""):
     context = processed / "reserve_context.parquet"
     try:
@@ -199,13 +256,13 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
         player = st.selectbox(
             "Reserve", choices, index=choices.index(default_reserve) if default_reserve in choices else 0,
             key=f"reserve_{team}_{starter}{key_suffix}",
-            help="Name colors show availability in All minutes, All periods, with standard matching. Gray names remain selectable. Stricter filters can leave too little comparable data. An available estimate can still have an uncertain direction.",
+            help="A reserve is a player who comes off the bench. Choose one to compare how the team played with that player on and off the court while the starter sat. The name colors apply to the default filters.",
         )
         st.html(
             '<p class="reserve-availability-legend">'
-            '<span class="reserve-available">Black: estimate available</span>'
-            ' · <span class="reserve-insufficient">Gray: insufficient data</span>'
-            '<br>For All minutes, All periods, and standard matching.</p>'
+            '<span class="reserve-available">Black: enough data to compare</span>'
+            ' · <span class="reserve-insufficient">Gray: too little data</span>'
+            '<br>Applies to the default filters.</p>'
         )
     # Streamlit's option data-key is the original index, including during search.
     # Scope to the Reserve listbox because dropdowns render outside the widget container.
@@ -260,41 +317,7 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                 st.button("Broaden comparison", key=f"broaden_reserve{key_suffix}",
                           on_click=clear_reserve_filters, args=(key_suffix,))
             if "reason" not in result:
-                favors_with = result["lo"] > 0 and result["difference"] > 0
-                favors_without = result["hi"] < 0 and result["difference"] < 0
-                if favors_with or favors_without:
-                    action = f"Review lineups {'with' if favors_with else 'without'} {player} first"
-                    if favors_with:
-                        takeaway = f"With {starter} on the bench, the team had a better scoring margin when {player} played."
-                    else:
-                        takeaway = f"The team had a better scoring margin when both {starter} and {player} were on the bench."
-                    direction = "higher" if favors_with else "lower"
-                    score_text = f"{abs(result['difference']):.1f} {direction}"
-                    score_unit = "<br>Points per 100 estimated possessions"
-                else:
-                    action = "Keep both options open"
-                    takeaway = (
-                        f"With {starter} off the floor, the results leave room for either lineup option "
-                        "to have the better scoring margin."
-                    )
-                    score_text = "Unclear"
-                    score_unit = "<br>Points per 100 estimated possessions"
-                with st.container(key="scouting_result"):
-                    call, score = st.columns([1.8, 1], gap="medium")
-                    call.html('<p class="scout-kicker">Film review starting point</p>')
-                    call.title(action, anchor=False)
-                    call.markdown(takeaway)
-                    score.html(
-                        '<div class="scout-score">'
-                        '<p class="scout-kicker">Matched scoring margin difference</p>'
-                        f'<p class="scout-number">{score_text}</p>'
-                        f'<p class="scout-unit">With {html.escape(player)} vs. without{score_unit}</p>'
-                        '</div>'
-                    )
-                    if not (favors_with or favors_without):
-                        score.caption(f"Estimated difference (with minus without): {result['difference']:+.1f}")
-                    score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
-                    score.caption(f"{result['games']} matched games")
+                show_reserve_summary(result, starter, player)
                 if chicago_film_cues:
                     st.markdown(
                         "**Start with turnovers.** Open **Comparison details → What to watch** "
