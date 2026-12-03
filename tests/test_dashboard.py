@@ -106,6 +106,11 @@ def test_named_reserve_is_default_and_filters_recompute(caplog):
         score = next(row.proto.body for row in app.get('html') if 'class="scout-score"' in row.proto.body)
         assert f'>{headline}<' in score and 'Team scoring margin' in score
         assert any(f'{games} matched games' in row.value for row in app.caption)
+        summary = app.get('tab')[0]
+        assert any(f'95% interval: {interval}' in row.value for row in summary.caption)
+        if headline == 'Unclear':
+            assert 'Points per 100 estimated possessions' in score
+            assert any(f'Estimated difference (with minus without): {estimate}' in row.value for row in summary.caption)
         details = app.get('tab')[1]
         assert any(f'With minus without was {estimate}' in row.value and interval in row.value for row in details.caption)
         assert any('reserves are on the floor' in row.value for row in details.caption)
