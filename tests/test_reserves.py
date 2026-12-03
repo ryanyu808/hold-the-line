@@ -23,6 +23,8 @@ def test_named_reserve_uses_game_specific_roles_pace_and_support():
         {**rows[0], "lineup": "A|B|C|D|X", "seconds": 0, "pf": 1, "pa": 0},
         {**rows[1], "seconds": 0, "pf": 1, "pa": 0},
     ])
+    # This situation has reserve minutes on only one side and contributes only before matching.
+    rows.append({**rows[9], "margin": 10, "seconds": 120, "pf": 8, "pa": 0})
     atoms = pd.DataFrame(rows)
     assert "R" in reserve_catalog(atoms)
     comparison = compare_reserve(atoms, "R", "All periods", "All margins", "All opponents", .1)
@@ -38,6 +40,7 @@ def test_named_reserve_uses_game_specific_roles_pace_and_support():
     assert comparison["off_rate"] == pytest.approx(100 / 96)
     assert comparison["off_fives"] == {"A|B|C|D|S": 48}
     assert comparison["difference"] == pytest.approx(50)
+    assert comparison["raw_difference"] == pytest.approx(57 - 100 / 96)
     assert comparison["lo"] == pytest.approx(50)
     assert comparison["hi"] == pytest.approx(50)
     assert comparison["high_on_minutes"] == pytest.approx(16)

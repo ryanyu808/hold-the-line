@@ -106,6 +106,9 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     if support_only:
         return result
 
+    before_matching = observed[["possessions", "net"]].sum()
+    raw_rates = 100 * before_matching["net"] / before_matching["possessions"]
+
     # The harmonic mean limits the influence of cells with short comparison exposure.
     weights = 2 * exposure[True] * exposure[False] / exposure.sum(axis=1)
     weights /= weights.sum()
@@ -127,6 +130,7 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     with_player, without_player = time_rows[time_rows.on], time_rows[~time_rows.on]
     return {
         **result, "difference": float(weighted_rates[True] - weighted_rates[False]),
+        "raw_difference": float(raw_rates[True] - raw_rates[False]),
         "lo": float(lo), "hi": float(hi), "on_rate": float(weighted_rates[True]),
         "off_rate": float(weighted_rates[False]),
         "on_points_scored": float(points_scored[True]),

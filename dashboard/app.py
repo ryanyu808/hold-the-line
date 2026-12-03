@@ -139,7 +139,8 @@ if not all((processed / name).is_file() for name in RUNTIME_FILES):
     try:
         settings = private_runtime_settings()
         if settings is not None:
-            provision_runtime(processed, settings)
+            with st.spinner("Loading game data…", show_time=True):
+                provision_runtime(processed, settings)
     except Exception as error:
         # Connection errors may contain credentials or signed URLs.
         logging.getLogger(__name__).warning(

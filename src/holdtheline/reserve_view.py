@@ -100,6 +100,16 @@ def show_comparison_details(result, player, exact_opponent, higher_only, *, show
         st.caption("Both rates use the same matched situations and weights as the net comparison.")
         if show_film_cues:
             show_chicago_film_cues()
+        with st.expander("Before and after matching"):
+            st.markdown(
+                f"**Before matching {result['raw_difference']:+.1f}** · "
+                f"**After matching {result['difference']:+.1f}**"
+            )
+            st.caption(
+                "Net points per 100 estimated possessions with the reserve on minus off. "
+                "Both use the selected filters and games where both options played. "
+                "Matching keeps comparable situations and gives both options the same mix of situations."
+            )
     if "games" in result:
         st.markdown("\n".join([
             f"| Playing time while the starter sat | With {player} | Without {player} |",
@@ -270,6 +280,10 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                         score.caption(f"Estimated difference (with minus without): {result['difference']:+.1f}")
                     score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
                     score.caption(f"{result['games']} matched games")
+                if exact:
+                    st.caption("Matched on score, time left, the number of team reserves, and the same opposing five.")
+                else:
+                    st.caption("Matched on score, time left, and the number of reserves on both teams.")
                 st.caption("Historical team lineup results for film review. Teammates and coaching choices also affect these results.")
 
     if "on_fives" in result:
