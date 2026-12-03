@@ -55,7 +55,29 @@ def featured_fives(result):
     return "\n".join(rows)
 
 
-def show_comparison_details(result, player, exact_opponent, higher_only):
+def show_chicago_film_cues():
+    """Show curated film references for the 2025–26 Chicago demo."""
+    st.subheader("What to watch")
+    st.markdown(
+        "**Start with Chicago’s turnovers.** While Okoro sat, Chicago committed "
+        "**17.1 turnovers with Williams on** and **12.9 with both players off** "
+        "per 100 estimated possessions in comparable situations."
+    )
+    st.markdown(
+        "| Game log | Quarter | Williams on | Both players off |\n"
+        "| --- | --- | --- | --- |\n"
+        "| [Nov. 19, 2025 · CHI at POR](https://statsdmz.nba.com/pdfs/20251119/20251119_CHIPOR_book.pdf#page=12) "
+        "| Q2 | 10:05 · Stepped out | 6:34 · Offensive foul |\n"
+        "| [Dec. 14, 2025 · NOP at CHI](https://statsdmz.nba.com/pdfs/20251214/20251214_NOPCHI_book.pdf#page=17) "
+        "| Q4 | 8:24 · Offensive foul | 10:07 · Bad pass |"
+    )
+    st.caption(
+        "Clocks show time remaining. Start the film a few seconds before each cue and look at the "
+        "ball handler’s options. These are examples of team turnovers while Okoro sat."
+    )
+
+
+def show_comparison_details(result, player, exact_opponent, higher_only, *, show_film_cues=False):
     if "reason" in result:
         st.info(result["reason"])
     st.caption(
@@ -78,6 +100,8 @@ def show_comparison_details(result, player, exact_opponent, higher_only):
             f"| Points allowed | {result['on_points_allowed']:.1f} | {result['off_points_allowed']:.1f} |",
         ]))
         st.caption("Both rates use the same matched situations and weights as the net comparison.")
+        if show_film_cues:
+            show_chicago_film_cues()
     if "games" in result:
         st.markdown("\n".join([
             f"| Playing time while the starter sat | With {player} | Without {player} |",
@@ -183,10 +207,19 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
     result = reserve_result(
         selection, version_key, player, period, margin, opponent, threshold, exact, higher_only, reserve_atoms,
     )
+    chicago_film_cues = (
+        (selection[0], team, starter, player)
+        == ("2025-2026", "CHI", "Isaac Okoro", "Patrick Williams")
+        and situation == "All minutes" and period == "All periods"
+        and opponent == "All opponents" and not exact
+    )
     with decision:
         summary, detail_tab = st.tabs(["Comparison summary", "Comparison details"])
         with detail_tab:
-            show_comparison_details(result, player, exact, higher_only and period != "Overtime")
+            show_comparison_details(
+                result, player, exact, higher_only and period != "Overtime",
+                show_film_cues=chicago_film_cues,
+            )
         with summary:
             active = []
             if period != "All periods":
