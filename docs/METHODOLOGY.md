@@ -10,7 +10,7 @@ When a selected game starter is absent from the observed five, how did recurring
 
 The central grouping is continuity: four starters/one reserve, three starters/two reserves, and two or fewer starters/three or more reserves. These groups pool changing personnel; they do not estimate isolated player impact. Actual fives, game-specific reserve names and opposing fives remain inspectable. No hypothetical combinations are generated.
 
-Exact five-man units are too sparse for the original best-unit claim. The outcome-blind inventory compares exact-unit support, continuity-family support and reserve-present versus absent support. Reserve-present comparisons overlap and cannot be summed as independent evidence. Continuity is the single production product because it is basketball-interpretable and supports repeated game exposure without hundreds of player-effect parameters. The SAS/Fox example was carried forward from Phase 2 rather than selected by the largest favorable outcome.
+Exact five-man units are too sparse for the original best-unit claim. The outcome-blind inventory compares exact-unit support, continuity-family support and reserve-present versus absent support. Reserve-present comparisons overlap and cannot be summed as independent evidence. In the reserve-group view, continuity is the grouping because it is basketball-interpretable and supports repeated game exposure without hundreds of player-effect parameters. The SAS/Fox example was carried forward from Phase 2 rather than selected by the largest favorable outcome.
 
 ## Time and scoring ledgers
 
@@ -57,17 +57,17 @@ Uncertainty resamples whole game IDs with replacement, retaining every time and 
 
 No estimate is promoted if support/overlap fails. Raw rates remain available with explicit game-mix and pace caveats. Raw offense and defense are `4P/M` and `4A/M`; they are scoring rates, not possession-normalized offensive/defensive ratings.
 
-## Possessions and pace: gate not passed
+## Earlier diagnostic possessions: gate not passed (reserve-group view)
 
 The candidate state machine handles made shots, potential and-ones, defensive rebounds, turnovers, technical/known retained-possession free throws, jump-ball changes and pending period endings. Technical free throws do not end normal possessions. It processes 1,158 technical free throws in accepted games. One game still differs by more than three candidate endings between teams; 195 adjacent same-team endings remain unexplained. Team/dead-ball rebounds, special sequences and within-possession lineup changes require deeper attribution review. No independent official possession totals are supplied.
 
-Consequently candidate counts are diagnostics only. The product **does not meet a validated possession-based pace adjustment requirement**. The primary measure remains pace sensitive and is never called net rating per 100 possessions. The raw scoring advantage can reflect both pace and efficiency.
+Consequently candidate counts are diagnostics only. The reserve-group view **does not meet a validated possession-based pace adjustment requirement**. The named-reserve view instead uses estimated game-period possessions, as documented in RESERVE_EVALUATION.md. The primary measure remains pace sensitive and is never called net rating per 100 possessions. The raw scoring advantage can reflect both pace and efficiency.
 
-## Win probability: gate not passed
+## Earlier diagnostic win probability: gate not passed (reserve-group view)
 
 Regular-season snapshots use one actual row per elapsed minute. Entire games are separated chronologically into 734 training, 178 calibration and 250 test games; cutoffs are February 11 and March 12, 2026. Each game's total fitting weight is equal. A score/time logistic baseline is calibrated on the middle block. A shallow boosted-tree candidate is calibrated separately. No game appears in multiple blocks.
 
-The baseline test Brier score is 0.13237 and expected calibration error is 0.06503. The implemented suitability screen required ECE ≤0.05 and Brier <0.20; it failed calibration. The tree did not improve the Brier score. No model-derived leverage is used in dashboard estimates. Half and score-margin bands are descriptive context, **not calibrated win-probability leverage**. Formal leverage remains an unmet analytical requirement. The primary measure also does not balance exact time remaining within a half; quarter filters provide inspection rather than a fine-clock adjustment.
+The baseline test Brier score is 0.13237 and expected calibration error is 0.06503. The implemented suitability screen required ECE ≤0.05 and Brier <0.20; it failed calibration. The tree did not improve the Brier score. No model-derived leverage is used in reserve-group estimates. The named-reserve view uses the separate-season model described in RESERVE_EVALUATION.md. Half and score-margin bands are descriptive context, **not calibrated win-probability leverage**. The reserve-group view does not provide formal leverage. The primary measure also does not balance exact time remaining within a half; quarter filters provide inspection rather than a fine-clock adjustment.
 
 ## Context and personnel model audit
 

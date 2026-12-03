@@ -22,6 +22,22 @@ def reserve_result(selection, context_version, player, period, margin, opponent,
     )
 
 
+@st.cache_data(show_spinner=False, max_entries=300)
+def reserve_support(selection, context_version, player, period, margin, threshold,
+                    exact, higher_only, _atoms):
+    return compare_reserve(
+        _atoms, player, period, margin, "All opponents", threshold, exact,
+        higher_only=higher_only, support_only=True,
+    )
+
+
+def clear_reserve_filters(key_suffix):
+    """Keep personnel while returning to the broadest comparison."""
+    st.session_state[f"reserve_period{key_suffix}"] = "All periods"
+    st.session_state[f"reserve_situation{key_suffix}"] = "All minutes"
+    st.session_state[f"reserve_exact_opponents{key_suffix}"] = False
+
+
 def featured_fives(result):
     on_lineup, on_minutes = next(iter(result["on_fives"].items()))
     off_lineup, off_minutes = next(iter(result["off_fives"].items()))
@@ -40,39 +56,40 @@ def featured_fives(result):
 
 
 def show_comparison_details(result, player, exact_opponent, higher_only):
-    with st.expander("Comparison details"):
+    if "reason" in result:
+        st.info(result["reason"])
+    st.caption(
+        "Opponent matching uses the same five opposing players." if exact_opponent else
+        "Opponent matching groups lineups by how many reserves are on the floor (0–2 or 3+)."
+    )
+    if "difference" in result:
+        left, right = st.columns(2)
+        left.metric(f"With {player}", f"{result['on_rate']:+.1f}")
+        right.metric(f"Without {player}", f"{result['off_rate']:+.1f}")
         st.caption(
-            "Opponent matching uses the same five opposing players." if exact_opponent else
-            "Opponent matching groups lineups by how many reserves are on the floor (0–2 or 3+)."
+            f"With minus without was {result['difference']:+.1f}. "
+            f"The 95% interval was {result['lo']:+.1f} to {result['hi']:+.1f}. "
+            "These rates and differences are net points per 100 estimated possessions."
         )
-        if "difference" in result:
-            left, right = st.columns(2)
-            left.metric(f"With {player}", f"{result['on_rate']:+.1f}")
-            right.metric(f"Without {player}", f"{result['off_rate']:+.1f}")
-            st.caption(
-                f"With minus without was {result['difference']:+.1f}. "
-                f"The 95% interval was {result['lo']:+.1f} to {result['hi']:+.1f}. "
-                "These rates and differences are net points per 100 estimated possessions."
-            )
-        if "games" in result:
-            st.markdown("\n".join([
-                f"| Playing time while the starter sat | With {player} | Without {player} |",
-                "| --- | ---: | ---: |",
-                f"| Eligible minutes | {result['eligible_on_minutes']:.1f} | {result['eligible_off_minutes']:.1f} |",
-                f"| Matched minutes | {result['on_minutes']:.1f} | {result['off_minutes']:.1f} |",
-                f"| Share of eligible minutes matched | {result['on_coverage']:.0%} | {result['off_coverage']:.0%} |",
-                f"| Games with matched playing time | {result['on_games']} | {result['off_games']} |",
-                f"| Estimated possessions in matched minutes | {result['on_possessions']:,.0f} | {result['off_possessions']:,.0f} |",
-            ]))
-            st.caption(
-                "Eligible minutes come from games that used both options under these filters. "
-                "Only situations with enough playing time on both sides count as matched minutes."
-            )
-        if higher_only and "high_on_minutes" in result:
-            st.caption(
-                f"Before matching, {result['high_on_minutes']:.0f} minutes with {player} and "
-                f"{result['high_off_minutes']:.0f} without met the High stakes cutoff."
-            )
+    if "games" in result:
+        st.markdown("\n".join([
+            f"| Playing time while the starter sat | With {player} | Without {player} |",
+            "| --- | ---: | ---: |",
+            f"| Eligible minutes | {result['eligible_on_minutes']:.1f} | {result['eligible_off_minutes']:.1f} |",
+            f"| Matched minutes (need 40 each) | {result['on_minutes']:.1f} | {result['off_minutes']:.1f} |",
+            f"| Share of eligible minutes matched (need 20% each) | {result['on_coverage']:.0%} | {result['off_coverage']:.0%} |",
+            f"| Games with matched playing time (need 10 each) | {result['on_games']} | {result['off_games']} |",
+            f"| Estimated possessions in matched minutes | {result['on_possessions']:,.0f} | {result['off_possessions']:,.0f} |",
+        ]))
+        st.caption(
+            "Eligible minutes are the time considered from games that used both options. "
+            "Matched minutes are the comparable situations that had enough playing time on both sides."
+        )
+    if higher_only and "high_on_minutes" in result:
+        st.caption(
+            f"Before matching, {result['high_on_minutes']:.0f} minutes with {player} and "
+            f"{result['high_off_minutes']:.0f} without met the High stakes cutoff."
+        )
 
 
 def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suffix=""):
@@ -85,7 +102,7 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
         validation = json.loads(metadata.read_text(encoding="utf-8"))
         choices, reserve_atoms = reserve_inputs(selection, context, version_key, atoms)
     except (OSError, ValueError, KeyError, duckdb.Error):
-        st.error("Reserve comparison data is unavailable. Rebuild the private reserve context for this season.")
+        st.error("This comparison’s data is unavailable. Contact the dashboard administrator.")
         return
     if not choices:
         st.warning("No substitutes played in the available starter-off sample.")
@@ -93,14 +110,10 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
 
     default_reserve = "Patrick Williams" if selection[2:] == ("CHI", "Isaac Okoro") else choices[0]
     team, starter = selection[2:]
-    player = player_slot.selectbox(
-        "Reserve", choices, index=choices.index(default_reserve) if default_reserve in choices else 0,
-        key=f"reserve_{team}_{starter}{key_suffix}",
-    )
     wp = validation.get("win_probability", {})
     situations = ["All minutes", "Close game"]
     situation_help = (
-        "**All minutes** covers any score or period, including overtime.\n\n"
+        "**All minutes** covers any score or period allowed by More filters, including overtime.\n\n"
         "**Close game** keeps moments within five points, including overtime."
     )
     if wp.get("usable"):
@@ -114,106 +127,136 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
         help=situation_help, width="stretch",
     )
     decision = st.container()
-    lineups = st.container(key="scouting_lineups")
-    with st.expander("More filters"):
-        period = st.selectbox("Period", ["All periods", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"], key=f"reserve_period{key_suffix}")
-        opponent = st.selectbox("Opponent team", ["All opponents", *sorted(atoms.opponent_team.unique())], key=f"reserve_opponent{key_suffix}")
-        exact = st.checkbox(
-            "Match exact opposing five", key=f"reserve_exact_opponents{key_suffix}",
+    with controls.container(key="reserve_more_filters"):
+        st.markdown("**More filters**")
+        period_slot, opponent_slot, matching_slot = st.columns([1, 1, 1.3], vertical_alignment="bottom")
+        st.caption("Narrower filters may leave too little comparable data. Opponent filtering is unavailable for this season.")
+        period = period_slot.selectbox("Period", ["All periods", "Quarter 1", "Quarter 2", "Quarter 3", "Quarter 4", "Overtime"], key=f"reserve_period{key_suffix}")
+        opponent = opponent_slot.selectbox(
+            "Opponent team", ["All opponents"], disabled=True, key=f"reserve_opponent{key_suffix}",
+            help="A supported estimate needs 10 matched games per side. This regular-season sample has at most five games against one opponent.",
+        )
+        exact = matching_slot.checkbox(
+            "Require same five opponents", key=f"reserve_exact_opponents{key_suffix}",
             help="Require the same five opposing players. The default matches by opposing reserve mix (0–2 or 3+).",
         )
     margin = "Within 5" if situation == "Close game" else "All margins"
     threshold = wp["higher_leverage_threshold"] if wp.get("usable") else None
     higher_only = situation == "High stakes"
+    # Keep option labels stable across filter changes so the selected reserve persists.
+    availability = {
+        name: reserve_support(selection, version_key, name, "All periods", "All margins",
+                              threshold, False, False, reserve_atoms)
+        for name in choices
+    }
+    with player_slot.container(key="reserve_picker"):
+        player = st.selectbox(
+            "Reserve", choices, index=choices.index(default_reserve) if default_reserve in choices else 0,
+            key=f"reserve_{team}_{starter}{key_suffix}",
+            help="Name colors show availability in All minutes, All periods, with standard matching. Gray names remain selectable. Stricter filters can leave too little comparable data. An available estimate can still have an uncertain direction.",
+        )
+        st.html(
+            '<p class="reserve-availability-legend">'
+            '<span class="reserve-available">Black: estimate available</span>'
+            ' · <span class="reserve-insufficient">Gray: insufficient data</span>'
+            '<br>For All minutes, All periods, and standard matching.</p>'
+        )
+    # Streamlit's option data-key is the original index, including during search.
+    # Scope to the Reserve listbox because dropdowns render outside the widget container.
+    option_colors = "\n".join(
+        f'[data-testid="stSelectboxVirtualDropdown"] [role="listbox"][aria-label="Reserve"] '
+        f'[role="option"][data-key="{index}"] {{ color: {"#737373" if "reason" in availability[name] else "#111111"} !important; }}'
+        for index, name in enumerate(choices)
+    )
+    selected_color = "#737373" if "reason" in availability[player] else "#111111"
+    st.html(
+        f'<style>{option_colors}\n'
+        f'.st-key-reserve_picker input {{ color: {selected_color} !important; -webkit-text-fill-color: {selected_color}; }}'
+        '</style>'
+    )
     result = reserve_result(
         selection, version_key, player, period, margin, opponent, threshold, exact, higher_only, reserve_atoms,
     )
     with decision:
-        active = []
-        if period != "All periods":
-            active.append(period)
-        if opponent != "All opponents":
-            active.append(f"vs. {opponent}")
-        if exact:
-            active.append("Exact opposing five")
-        if active:
-            st.caption(" · ".join(active))
-        if higher_only and period == "Overtime":
-            st.warning("High stakes covers regulation. Choose a quarter or All periods in More filters.")
-        elif "reason" in result:
-            message = f"**Too little evidence to make a call.**\n\n{result['reason']}"
+        summary, detail_tab = st.tabs(["Comparison summary", "Comparison details"])
+        with detail_tab:
+            show_comparison_details(result, player, exact, higher_only and period != "Overtime")
+        with summary:
+            active = []
+            if period != "All periods":
+                active.append(period)
+            if opponent != "All opponents":
+                active.append(f"vs. {opponent}")
+            if exact:
+                active.append("Exact opposing five")
             if active:
-                message += " Try clearing a filter in **More filters**."
-            elif situation != "All minutes":
-                message += " Try **All minutes** for a wider comparison."
-            st.warning(message)
-        else:
-            favors_with = result["lo"] > 0 and result["difference"] > 0
-            favors_without = result["hi"] < 0 and result["difference"] < 0
-            if favors_with or favors_without:
-                action = f"Review lineups {'with' if favors_with else 'without'} {player} first"
-                takeaway = "Based on how the team scored and defended in comparable past minutes."
-                direction = "higher" if favors_with else "lower"
-                score_text = f"{abs(result['difference']):.1f} {direction}"
-                score_unit = "<br>Points per 100 estimated possessions"
-            else:
-                action = "Keep both options open"
-                takeaway = "The historical comparison leaves the better option unclear."
-                score_text = "Unclear"
-                score_unit = ""
-            with st.container(key="scouting_result"):
-                call, score = st.columns([1.8, 1], gap="medium")
-                call.html('<p class="scout-kicker">Coaching call</p>')
-                call.title(action, anchor=False)
-                call.markdown(takeaway)
-                score.html(
-                    '<div class="scout-score">'
-                    '<p class="scout-kicker">Team scoring margin</p>'
-                    f'<p class="scout-number">{score_text}</p>'
-                    f'<p class="scout-unit">With {html.escape(player)} vs. without{score_unit}</p>'
-                    '</div>'
-                )
-                score.caption(f"{result['games']} matched games")
+                st.caption(" · ".join(active))
+            if higher_only and period == "Overtime":
+                st.warning("High stakes covers regulation. Choose a quarter or All periods in More filters.")
+            elif "reason" in result:
+                message = f"**Insufficient comparable data to estimate.**\n\n{result['reason']}"
+                if active:
+                    message += " Try clearing a filter in **More filters** or use **Broaden comparison** below."
+                elif situation != "All minutes":
+                    message += " Try **All minutes** for a wider comparison."
+                st.warning(message)
+            if "reason" in result and (active or situation != "All minutes"):
+                st.button("Broaden comparison", key=f"broaden_reserve{key_suffix}",
+                          on_click=clear_reserve_filters, args=(key_suffix,))
+            if "reason" not in result:
+                favors_with = result["lo"] > 0 and result["difference"] > 0
+                favors_without = result["hi"] < 0 and result["difference"] < 0
+                if favors_with or favors_without:
+                    action = f"Review lineups {'with' if favors_with else 'without'} {player} first"
+                    takeaway = "Based on comparable past minutes with the starter off court."
+                    direction = "higher" if favors_with else "lower"
+                    score_text = f"{abs(result['difference']):.1f} {direction}"
+                    score_unit = "<br>Points per 100 estimated possessions"
+                else:
+                    action = "Direction uncertain"
+                    takeaway = "The interval includes zero, so neither option has a clear advantage."
+                    score_text = f"{result['difference']:+.1f}"
+                    score_unit = "<br>Points per 100 estimated possessions"
+                with st.container(key="scouting_result"):
+                    call, score = st.columns([1.8, 1], gap="medium")
+                    call.html('<p class="scout-kicker">Film review starting point</p>')
+                    call.title(action, anchor=False)
+                    call.markdown(takeaway)
+                    score.html(
+                        '<div class="scout-score">'
+                        '<p class="scout-kicker">Team scoring margin difference</p>'
+                        f'<p class="scout-number">{score_text}</p>'
+                        f'<p class="scout-unit">With {html.escape(player)} vs. without{score_unit}</p>'
+                        '</div>'
+                    )
+                    score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
+                    score.caption(f"{result['games']} matched games")
+                st.caption("Historical team lineup results for film review. Teammates and coaching choices also affect these results.")
 
     if "on_fives" in result:
-        with lineups.expander("See the lineups"):
-            st.caption("Most played five on each side. The result includes all matched lineups.")
-            st.markdown(featured_fives(result))
-            left, right = st.columns(2)
-            for column, side, label in ((left, "on", "With reserve"), (right, "off", "Without reserve")):
-                column.markdown(f"**{label}**")
-                for caption, fives in (
-                    ("Other teammate units", list(result[f"{side}_fives"].items())[1:]),
-                    ("Opposing fives", result[f"opposing_{side}"].items()),
-                ):
-                    if fives:
-                        column.caption(caption)
-                    for lineup, minutes in fives:
-                        column.text(f"{' · '.join(lineup.split('|'))} · {minutes:.1f} min")
-    show_comparison_details(result, player, exact, higher_only and period != "Overtime")
+        with summary.container(key="scouting_lineups"):
+            with st.expander("Lineup examples", expanded=True):
+                st.caption("Most played five on each side. The result includes all matched lineups.")
+                st.markdown(featured_fives(result))
+                left, right = st.columns(2)
+                for column, side, label in ((left, "on", "With reserve"), (right, "off", "Without reserve")):
+                    column.markdown(f"**{label}**")
+                    for caption, fives in (
+                        ("More lineup examples", list(result[f"{side}_fives"].items())[1:]),
+                        ("Opponent lineup examples", result[f"opposing_{side}"].items()),
+                    ):
+                        if fives:
+                            column.caption(caption)
+                        for lineup, minutes in fives:
+                            chips = "".join(
+                                f'<span role="listitem" class="scout-name-chip{" scout-name-chip-selected" if name == player else ""}">{html.escape(name)}</span>'
+                                for name in lineup.split("|")
+                            )
+                            column.html(
+                                '<div class="scout-lineup-example">'
+                                f'<div class="scout-name-chips" role="list" aria-label="Lineup players">{chips}</div>'
+                                f'<p class="scout-lineup-minutes">Matched time: {minutes:.1f} min</p>'
+                                '</div>'
+                            )
     if not wp.get("usable"):
-        st.caption("The win-probability model did not clear the evaluation thresholds for this season.")
-    with st.expander("How the comparison works"):
-        st.write(
-            "Starters and reserves are assigned for each game. In the games we use, the selected starter "
-            "opened the game and the reserve played some minutes while that starter sat. The without group "
-            "pools lineups where both players were off the court."
-        )
-        st.write(
-            "Both options must have playing time in the same games. We compare a common mix of clock, score "
-            "and rotation situations across those games. Each option needs at least 40 matched minutes, "
-            "20% of its eligible minutes and 10 games with matched time. Teammates and coaching choices can vary."
-        )
-        st.write(
-            "Team scoring margin is points scored minus points allowed. We estimate possessions using average "
-            "period pace. The 95% interval reweights whole games 2,000 times with the same matched situations and "
-            "the same situation weights."
-        )
-        if wp.get("usable"):
-            st.write(
-                f"High stakes keeps regulation moments where the estimated win chance moves by at least "
-                f"{100 * threshold:.1f} percentage points between two points below and two above the current margin. "
-                "High stakes changes which moments count. The comparison still uses scoring margin. "
-                f"The win model used {wp['training_season']} games and was checked on "
-                f"{wp['evaluation_games']:,} games from the displayed season."
-            )
+        st.caption("High stakes is unavailable for this season because the win-chance model did not pass validation.")

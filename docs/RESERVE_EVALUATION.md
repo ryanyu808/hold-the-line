@@ -43,3 +43,12 @@ The baseline supports a starting point for film review. Wider uncertainty after 
 ## Reproduce
 
 With the supplied 2025–26 and 2024–25 files in `data/raw`, build `python -m holdtheline.build` and then `python -m holdtheline.reserve_context`. Keep `reserve_context.parquet` and `reserve_validation.json` with the same season’s `atoms.parquet` in private storage. `python -m holdtheline.runtime DESTINATION` prepares the local serving bundle. `streamlit run dashboard/app.py` opens **Evaluate a substitute** by default when the context files are present. The **Compare reserve groups** view retains its own clock-based historical rates and methodology. The local repository’s dashboard integration test checks the two views and the support checks.
+
+
+## Dashboard evidence availability
+
+Reserve names use black for an available estimate and gray for insufficient data in All minutes, All periods, with standard opponent matching. A separate legend states the baseline filters and explains the colors; gray names remain selectable. They do not indicate performance direction. More filters appears inline directly below the main controls with one short warning about stricter filters. Threshold details remain in Help & methodology and Comparison details. Reserve availability colors use the same evidence requirements as the displayed comparison and skip rate and interval calculations. Failure messages explain the first unmet requirement for the selected filters. The Comparison summary and Comparison details tabs appear above the result and share the same content area. Comparison summary includes the result and a Lineup examples panel that starts open and can be collapsed; Comparison details replaces that content with the rates, interval, and available support counts.
+
+A supported comparison whose interval includes zero displays Direction uncertain together with the estimate and 95% interval. Insufficient comparable data to estimate means a support requirement failed; no estimate is displayed. Broaden comparison returns to All minutes, All periods, with standard matching and preserves the selected personnel. Some pairings remain unsupported even at those settings.
+
+Single-opponent selection is disabled in this view for the current regular-season cohort: the maximum five games against one opponent cannot meet the ten matched games required on each side. See [Dashboard review](DASHBOARD_REVIEW.md) for the menu coverage audit and outstanding review work.

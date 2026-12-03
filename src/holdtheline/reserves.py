@@ -34,8 +34,12 @@ def most_played_fives(atoms, field):
 
 
 def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
-                    exact_opponent=False, reps=2000, *, higher_only=False):
-    """Standardize to shared clock, score, reserve count and opposition contexts."""
+                    exact_opponent=False, reps=2000, *, higher_only=False, support_only=False):
+    """Standardize to shared clock, score, reserve count and opposition contexts.
+
+    support_only applies the same gates and returns exposure or a failure reason,
+    without computing performance rates or bootstrap intervals.
+    """
     on_court = atoms.lineup.str.split("|", regex=False).map(lambda names: reserve in names)
     starter = atoms.starters.str.split("|", regex=False).map(lambda names: reserve in names)
     active_games = atoms.loc[on_court & ~starter & atoms.seconds.gt(0), "game_id"].unique()
@@ -98,6 +102,9 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
         return {**result, "reason": "One option had matched playing time in fewer than 10 games."}
     if coverage.min() < 0.20:
         return {**result, "reason": "Less than 20% of one option’s eligible playing time had a match."}
+
+    if support_only:
+        return result
 
     # The harmonic mean limits the influence of cells with short comparison exposure.
     weights = 2 * exposure[True] * exposure[False] / exposure.sum(axis=1)

@@ -26,6 +26,11 @@ def test_named_reserve_uses_game_specific_roles_pace_and_support():
     atoms = pd.DataFrame(rows)
     assert "R" in reserve_catalog(atoms)
     comparison = compare_reserve(atoms, "R", "All periods", "All margins", "All opponents", .1)
+    available = compare_reserve(atoms, "R", "All periods", "All margins", "All opponents", .1, support_only=True)
+    assert "reason" not in available and "difference" not in available
+    assert available == {key: comparison[key] for key in available}
+    unavailable = compare_reserve(atoms, "R", "Overtime", "All margins", "All opponents", .1, support_only=True)
+    assert unavailable["reason"] == compare_reserve(atoms, "R", "Overtime", "All margins", "All opponents", .1)["reason"]
     assert comparison["games"] == 12
     assert comparison["on_games"] == comparison["off_games"] == 12
     assert comparison["eligible_off_minutes"] == comparison["off_minutes"] == 48

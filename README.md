@@ -41,6 +41,21 @@ For another supplied season, pass its filename stem to `--season` and set `$env:
 
 Select **Evaluate a substitute** and choose a reserve. Both rates use a common mix of score, clock and opposing personnel contexts. They are measured in net points per 100 estimated possessions. The higher-leverage filter uses a win-probability model evaluated on a separate season. See [Reserve evaluation methodology](docs/RESERVE_EVALUATION.md).
 
+## Dashboard usability update
+
+The December 2 update makes both analysis views easier to navigate and interpret:
+
+- Fixed bookmark-style view tabs and main-page filters replace sidebar navigation.
+- A basketball-inspired orange palette, player-name chips, and collapsible lineup examples improve readability.
+- Header help explains each view; the substitute view separates Comparison summary and Comparison details.
+- Black and gray reserve names indicate baseline evidence availability. Single-opponent filters are disabled because the current cohort cannot meet their game requirements.
+- Inconclusive estimates retain their numbers and intervals. Insufficient-data messages explain support failures, and Broaden comparison clears restrictive filters while keeping the selected players.
+- Consistent labels and shorter notes reduce jargon and repeated caveats.
+
+The statistical estimates, matching rules, evidence thresholds, and uncertainty methods are unchanged. The only analysis-helper addition checks existing support requirements without calculating performance rates or intervals.
+
+See the [consolidated dashboard review](docs/DASHBOARD_REVIEW.md) for the full change summary, coverage audit, validation results, and remaining work. The hosted dashboard requires deployment of this revision to show these changes.
+
 ## Reserve-group example
 
 For SAS during De'Aaron Fox's observed absences in games he started, three-starter/two-reserve units had a common-context net **+1.76 points per four minutes** (95% interval +0.77 to +2.69; 384.6 minutes, 66 games). Heavier reserve groups were near flat: **+0.07** (−0.76 to +0.78; 685.4 minutes, 67 games). The paired difference favored the two-reserve group by **1.69** (+0.44 to +3.06).

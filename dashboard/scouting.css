@@ -1,10 +1,11 @@
 :root {
-    --scout-ink: #182637;
-    --scout-muted: #4a5b6d;
-    --scout-rule: #d4dde6;
-    --scout-accent: #234d74;
-    --scout-tint: #eaf1f8;
+    --scout-ink: #25211d;
+    --scout-muted: #6b6057;
+    --scout-rule: #dfd2c5;
+    --scout-accent: #b44a16;
+    --scout-tint: #fff0e3;
     --scout-surface: #ffffff;
+    --scout-orange: #d66b2b;
 }
 
 [data-testid="stMainBlockContainer"] {
@@ -22,12 +23,14 @@
 
 .st-key-scouting_masthead {
     padding: 0 0 .8rem;
-    border-bottom: 1px solid var(--scout-rule);
+    border-bottom: 2px solid var(--scout-orange);
 }
 
 .scout-brand .scout-wordmark {
     margin: 0;
     color: var(--scout-ink);
+    border-left: 4px solid var(--scout-orange);
+    padding-left: .65rem;
     font-size: clamp(1.65rem, 3.85vw, 2.25rem);
     font-weight: 750;
     letter-spacing: -.03em;
@@ -36,6 +39,7 @@
 
 .scout-brand .scout-season {
     margin: .32rem 0 0;
+    padding-left: .9rem;
     color: var(--scout-muted);
     font-size: .86rem;
     line-height: 1.25;
@@ -55,6 +59,11 @@
     min-width: 8.25rem;
 }
 
+.st-key-scouting_masthead [data-testid="stColumn"]:has(.st-key-scouting_help) {
+    flex: 0 0 12.5rem;
+    min-width: 12.5rem;
+}
+
 .st-key-scouting_masthead [data-testid="stButton"] button {
     border-radius: .25rem;
     border-color: var(--scout-rule);
@@ -65,6 +74,7 @@
 
 .st-key-scouting_masthead [data-testid="stButton"] button:hover {
     border-color: var(--scout-accent);
+    background: var(--scout-tint);
     color: var(--scout-accent);
 }
 
@@ -200,7 +210,7 @@
 }
 
 .st-key-scouting_lineups [data-testid="stMarkdownContainer"] th {
-    background: #f0f3f6;
+    background: #f5eee6;
     color: var(--scout-ink);
     font-weight: 700;
 }
@@ -210,9 +220,42 @@
     color: var(--scout-ink);
 }
 
-.st-key-scouting_lineups [data-testid="stText"] pre {
-    white-space: pre-wrap;
+.st-key-scouting_lineups .scout-lineup-example {
+    padding: .25rem 0 .55rem;
+}
+
+.st-key-scouting_lineups .scout-name-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+
+.st-key-scouting_lineups .scout-name-chip {
+    display: inline-block;
+    max-width: 100%;
+    padding: .28rem .65rem;
+    border: 1px solid var(--scout-rule);
+    border-radius: 999px;
+    background: #f5eee6;
+    color: var(--scout-ink);
+    font-size: .88rem;
+    line-height: 1.4;
     overflow-wrap: anywhere;
+}
+
+.st-key-scouting_lineups .scout-name-chip-selected {
+    border-color: var(--scout-accent);
+    background: var(--scout-tint);
+    color: var(--scout-accent);
+    font-weight: 700;
+}
+
+.st-key-scouting_lineups .scout-lineup-minutes {
+    margin: .4rem 0 0;
+    color: var(--scout-muted);
+    font-size: .8rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
 }
 
 .unit {
@@ -241,6 +284,23 @@
 }
 
 @media (max-width: 640px) {
+    .st-key-scouting_masthead [data-testid="stHorizontalBlock"] {
+        flex-wrap: wrap;
+    }
+
+    .st-key-scouting_masthead [data-testid="stColumn"]:not(:has([data-testid="stButton"])) {
+        flex: 1 0 100%;
+    }
+
+    .st-key-scouting_masthead [data-testid="stColumn"]:has([data-testid="stButton"]) {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .st-key-scouting_masthead [data-testid="stButton"] button {
+        white-space: normal;
+    }
+
     .st-key-scouting_result [data-testid="stColumn"] + [data-testid="stColumn"] {
         padding: .72rem 0 0;
         border-top: 1px solid var(--scout-rule);
@@ -252,9 +312,108 @@
     }
 }
 
-@media (max-width: 400px) {
-    .st-key-scouting_masthead [data-testid="stColumn"]:has([data-testid="stButton"]) {
-        flex-basis: 7.55rem;
-        min-width: 7.55rem;
+.reserve-availability-legend {
+    margin: .15rem 0 0;
+    font-size: .76rem;
+    line-height: 1.45;
+}
+
+.reserve-availability-legend .reserve-available {
+    color: #111111;
+}
+
+.reserve-availability-legend .reserve-insufficient {
+    color: #737373;
+}
+
+/* Carry the court palette into the sidebar and methodology dialog. */
+[data-testid="stSidebar"] {
+    background: #f3e9de;
+}
+
+[data-testid="stDialog"] [role="dialog"] {
+    border: 1px solid var(--scout-rule);
+    border-top: 4px solid var(--scout-orange);
+}
+
+.st-key-reserve_more_filters {
+    margin-top: .3rem;
+    padding-top: .65rem;
+    border-top: 1px solid var(--scout-rule);
+}
+
+/* Bookmark-style view tabs sit above the top divider and stay visible. */
+[data-testid="stHeader"] {
+    display: none;
+}
+
+[data-testid="stMainBlockContainer"]:has(.st-key-analysis_nav) {
+    padding-top: 6rem;
+}
+
+.st-key-analysis_nav {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: min(100%, 71rem);
+    box-sizing: border-box;
+    padding: .75rem 2.25rem 0;
+    background: #fbf8f4;
+    border-bottom: 2px solid var(--scout-accent);
+}
+
+.st-key-analysis_nav [data-testid="stButtonGroup"] {
+    gap: .4rem;
+}
+
+.st-key-analysis_nav [data-testid="stButtonGroup"] button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: .65rem 1rem;
+    border: 1px solid var(--scout-rule);
+    border-bottom: 0;
+    border-radius: .6rem .6rem 0 0 !important;
+    background: #f3e9de;
+    color: var(--scout-ink);
+    font-weight: 650;
+    white-space: normal;
+}
+
+.st-key-analysis_nav [data-testid="stButtonGroup"] button:hover {
+    background: var(--scout-tint);
+    border-color: var(--scout-accent);
+}
+
+.st-key-analysis_nav [data-testid="stButtonGroup"] button[aria-checked="true"] {
+    background: var(--scout-accent);
+    border-color: var(--scout-accent);
+    color: var(--scout-surface);
+}
+
+@media (max-width: 800px) {
+    .st-key-analysis_nav {
+        padding: .65rem 1rem 0;
     }
+}
+
+/* Use the same readable player chips in reserve-group lineup examples. */
+.unit .names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-bottom: .35rem;
+}
+
+.unit .names span {
+    padding: .28rem .65rem;
+    border: 1px solid var(--scout-rule);
+    border-radius: 999px;
+    background: #f5eee6;
+    color: var(--scout-ink);
+    font-size: .88rem;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }

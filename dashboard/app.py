@@ -17,6 +17,7 @@ from holdtheline.evidence import (
     reserve_details, select_atoms, summarize,
 )
 from holdtheline.reserve_view import show_reserve
+from holdtheline.help_view import show_comparison_help, show_group_help
 from holdtheline.private_runtime import RUNTIME_FILES, fetch_runtime
 
 st.set_page_config(page_title="Hold the Line", page_icon="🏀", layout="wide", initial_sidebar_state="collapsed")
@@ -41,16 +42,24 @@ def private_runtime_settings():
         return None
 
 
-def scouting_header(season, show_reset=False):
+def scouting_header(season, show_reset=False, help_data=None, help_kind="substitute"):
     season_label = html.escape(season.replace("-", "–"))
     with st.container(key="scouting_masthead"):
-        brand, actions = st.columns([4, 1], vertical_alignment="center")
+        columns = st.columns([4] + ([1.6] if help_data is not None else []) + ([1] if show_reset else []), vertical_alignment="center")
+        brand, actions = columns[0], columns[-1]
         brand.html(
             '<div class="scout-brand">'
             '<p class="scout-wordmark">Hold the Line</p>'
             f'<p class="scout-season">{season_label} NBA regular season</p>'
             '</div>'
         )
+        if help_data is not None:
+            with columns[1].container(key="scouting_help"):
+                if st.button("Help & methodology", key="comparison_help", icon=":material/help_outline:", width="stretch"):
+                    if help_kind == "groups":
+                        show_group_help()
+                    else:
+                        show_comparison_help(help_data)
         if show_reset:
             actions.button("Reset demo", on_click=reset_demo, width="stretch", icon=":material/restart_alt:")
 
@@ -92,9 +101,9 @@ def set_situation(period, margin):
 
 def situation_buttons():
     full, close, overtime = st.columns(3)
-    full.button("Full game sample", on_click=set_situation, args=(DEFAULT_PERIOD, DEFAULT_MARGIN), width="stretch")
-    close.button("Within 5 points", on_click=set_situation, args=(DEFAULT_PERIOD, "Within 5"), width="stretch")
-    overtime.button("Overtime", on_click=set_situation, args=("Overtime", DEFAULT_MARGIN), width="stretch")
+    full.button("All minutes", key="group_all", on_click=set_situation, args=(DEFAULT_PERIOD, DEFAULT_MARGIN), width="stretch")
+    close.button("Close game", key="group_close", on_click=set_situation, args=(DEFAULT_PERIOD, "Within 5"), width="stretch")
+    overtime.button("Overtime", key="group_overtime", on_click=set_situation, args=("Overtime", DEFAULT_MARGIN), width="stretch")
 
 
 def reset_demo():
@@ -109,6 +118,7 @@ def choose_starter(cat, team_slot, starter_slot, demo_team="SAS", demo_starter="
     anchor = starter_slot.selectbox(
         "Starter off court", choices, index=choices.index(demo_starter) if team == demo_team and demo_starter in choices else 0,
         key=f"anchor_{team}{key_suffix}",
+        help="Compare team lineups while this starter sits, using only games they started. Starter and reserve roles are assigned separately for each game.",
     )
     return team, anchor
 
@@ -131,14 +141,14 @@ if not all((processed / name).is_file() for name in RUNTIME_FILES):
         st.error("The private runtime is unavailable. Contact the dashboard administrator.")
         st.stop()
 if not atom_path.exists():
-    st.error("The analytical data has not been built. Run python -m holdtheline.build and python -m holdtheline.analyze.")
+    st.error("This season’s data is not ready. Contact the dashboard administrator.")
     st.stop()
 version = atom_path.stat()
 data_version = (version.st_mtime_ns, version.st_size)
 try:
     cat = catalog(season, data_version)
 except (OSError, ValueError, duckdb.Error):
-    st.error("The runtime data is unreadable or has an incompatible schema. Restore the approved dataset and restart the app.")
+    st.error("This season’s data could not be read. Contact the dashboard administrator.")
     st.stop()
 if cat.empty:
     st.error("No eligible regular-season observations are available for this season. Check the approved runtime data.")
@@ -146,12 +156,14 @@ if cat.empty:
 
 reserve_ready = (processed / "reserve_context.parquet").exists() and (processed / "reserve_validation.json").exists()
 if reserve_ready:
-    mode = st.sidebar.segmented_control(
-        "Analysis view", ["Evaluate a substitute", "Compare reserve groups"],
-        default="Evaluate a substitute", selection_mode="single", key="analysis_view",
-    )
+    with st.container(key="analysis_nav"):
+        mode = st.segmented_control(
+            "Analysis view", ["Evaluate a substitute", "Compare reserve groups"],
+            default="Evaluate a substitute", selection_mode="single", required=True,
+            key="analysis_view", label_visibility="collapsed", width="stretch",
+        )
     if mode != "Compare reserve groups":
-        scouting_header(season, show_reset=True)
+        scouting_header(season, show_reset=True, help_data=processed)
         controls = st.container(key="scouting_controls")
         team_slot, starter_slot, player_slot = controls.columns([.75, 1.125, 1.125])
         # New widget identities discard stale browser inputs after Reset demo.
@@ -162,29 +174,35 @@ if reserve_ready:
         show_reserve(a, processed, (season, data_version, team, anchor), player_slot, controls, key_suffix=key_suffix)
         st.stop()
 
-with st.sidebar:
-    st.title("Choose a rotation")
-    team, anchor = choose_starter(cat, st, st)
-    a = atoms(team, anchor, season, data_version)
-    period = st.selectbox("Period", PERIODS, key="period")
-    margin = st.selectbox("Absolute score margin", MARGINS, key="margin")
-    opponents = [DEFAULT_OPPONENT, *sorted(a.opponent_team.unique())]
-    if st.session_state.get("opponent") not in opponents:
+scouting_header(season, help_data=processed, help_kind="groups")
+controls = st.container(key="scouting_controls")
+team_slot, starter_slot = controls.columns([.75, 2.25])
+team, anchor = choose_starter(cat, team_slot, starter_slot)
+a = atoms(team, anchor, season, data_version)
+with controls:
+    st.markdown("**Game situation**")
+    situation_buttons()
+    with st.container(key="reserve_more_filters"):
+        st.markdown("**More filters**")
+        period_slot, margin_slot, opponent_slot = st.columns(3)
+        period = period_slot.selectbox("Period", PERIODS, key="period")
+        margin = margin_slot.selectbox("Score gap", MARGINS, key="margin",
+                                        help="Size of the lead, regardless of which team is ahead.")
         st.session_state.opponent = DEFAULT_OPPONENT
-    opponent = st.selectbox("Opponent team", opponents, key="opponent")
-    st.caption("Only games the selected player started. Starter and reserve roles are defined for each game.")
-    st.caption("All supplied seasons and Cup games are permitted. This tool uses the selected regular-season cohort.")
+        opponent = opponent_slot.selectbox(
+            "Opponent team", [DEFAULT_OPPONENT], key="opponent", disabled=True,
+            help="A group needs 15 games for a supported estimate. This regular-season sample has at most five games against one opponent.",
+        )
+        st.caption("Narrower filters may leave too little comparable data. Opponent filtering is unavailable for this season.")
 
 selection = (season, data_version, team, anchor, period, margin, opponent)
 score_situation = margin if margin == DEFAULT_MARGIN else f"{margin} points"
 situation = f"{period} · {score_situation} · {opponent} · {season} regular season"
 
-scouting_header(season)
 st.title(f"{team} · {anchor} off court")
 st.caption(situation)
-situation_buttons()
 if not reserve_ready:
-    st.caption("Build the private reserve context to enable named substitute evaluation.")
+    st.caption("Named substitute comparisons are unavailable for this season.")
 
 result = stats(*selection, a)
 fams = {row["family"]: row for row in result["families"]}
@@ -196,11 +214,11 @@ comparisons = [
 pair = next((p for p in comparisons if (p["first"], p["second"]) == (2, 3)), comparisons[0] if comparisons else None)
 winner = None
 if not fams:
-    st.warning("**Insufficient evidence.** No observed rotation minutes here. Return to the full game sample.")
+    st.warning("**Insufficient comparable data to estimate.** No playing time matches these filters. Choose All minutes to clear the filters.")
 elif pair is None:
-    st.warning("**Insufficient comparable evidence.** Broaden the situation before choosing between reserve groups.")
+    st.warning("**Insufficient comparable data to estimate.** The groups do not meet the requirements for playing time, games, or comparable situations. Choose All minutes to clear the filters.")
 elif not pair["direction_resolved"]:
-    st.warning("**Keep both options open.** The historical comparison is inconclusive in this situation.")
+    st.warning("**Direction uncertain.** Keep both options open: the interval includes zero.")
 else:
     winner = pair["second"] if pair["difference"] > 0 else pair["first"]
     st.success(f"**Rotation to review first: {FAMILIES[winner]}.**")
@@ -210,14 +228,14 @@ if pair is not None:
     st.info(
         f"**Historical difference: {-pair['difference']:+.2f} net points / 4 minutes** "
         f"({FAMILIES[first]} minus {FAMILIES[second].lower()}). "
-        f"95% bootstrap interval {-pair['hi']:+.2f} to {-pair['lo']:+.2f}."
+        f"95% uncertainty interval {-pair['hi']:+.2f} to {-pair['lo']:+.2f}."
     )
-    st.caption("Compare historical scoring margins in similar situations. Teammates, opponents and pace can affect the gap.")
+    st.caption("Historical team lineup results for film review. Teammates and coaching choices also affect these results.")
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Minutes without the starter", f"{result.get('minutes', 0):,.0f}")
-c2.metric("Games represented", result.get("games", 0))
-c3.metric("Shared game situations", len(result["common_cells"]))
+c2.metric("Games in selection", result.get("games", 0))
+c3.metric("Comparable situations", len(result["common_cells"]))
 if not fams:
     st.stop()
 
@@ -225,14 +243,19 @@ default_family = winner or next((f for f in fams if f in supported), next(iter(f
 units, _, _ = personnel(*selection, default_family, a)
 if winner is not None and not units.empty:
     unit = units.iloc[0]
-    st.markdown(f"**Most-used observed five in that group** · {unit.minutes:.1f} min across {unit.games} games")
-    st.write(" · ".join(unit.lineup.split("|")))
+    st.markdown(f"**Most-played lineup example in that group** · {unit.minutes:.1f} min across {unit.games} games")
+    names = "".join(f'<span>{html.escape(name)}</span>' for name in unit.lineup.split("|"))
+    st.html(f'<div class="unit"><div class="names">{names}</div></div>')
 
-mode = st.radio("Scoring comparison", ["Common context", "Raw historical"], horizontal=True, key="performance_view")
+mode = st.radio(
+    "Scoring comparison", ["Common context", "Raw historical"], horizontal=True, key="performance_view",
+    format_func=lambda value: {"Common context": "Similar situations", "Raw historical": "All selected minutes"}[value],
+    help="Similar situations compares the same mix of game situations for each group. All selected minutes shows unadjusted results; the recommendation still uses similar situations.",
+)
 st.markdown("### Scoring margin per four minutes")
 st.caption(
     "Zero means the group held the margin. " +
-    ("Bars show 95% intervals from resampling whole games."
+    ("Bars show 95% uncertainty intervals. Orange indicates enough comparable data; gray indicates limited evidence."
      if mode == "Common context" else "Raw rates reflect the selected game mix.")
 )
 fig=go.Figure();labels=[]
@@ -241,16 +264,16 @@ for r in result['families']:
     val=r['estimate'] if mode=='Common context' else r['raw_net4']
     if val is None:continue
     good=r['coverage']>=.5 and r['lo'] is not None
-    color='#234d74' if good else '#627387'
+    color='#b44a16' if good else '#776b60'
     if mode=='Common context' and r['lo'] is not None:
         fig.add_trace(go.Scatter(x=[r['lo'],r['hi']],y=[label,label],mode='lines+markers',line=dict(color=color,width=3),marker=dict(symbol='line-ns',size=13,line=dict(color=color,width=2)),showlegend=False,hovertemplate='95% interval endpoint: %{x:.2f}<extra></extra>'))
-    fig.add_trace(go.Scatter(x=[val],y=[label],mode='markers',marker=dict(size=15,color=color,line=dict(color='#f7f9fb',width=2)),name=label,showlegend=False,customdata=[[r['minutes'],r['games'],r['coverage']]],hovertemplate='%{y}<br>%{x:.2f} net pts / 4 min<br>%{customdata[0]:.1f} minutes · %{customdata[1]} games<br>%{customdata[2]:.0%} of minutes in shared contexts<extra></extra>'))
-fig.add_vline(x=0,line_width=1.5,line_dash='dot',line_color='#66778a')
-fig.update_layout(height=220,paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(size=15),margin=dict(l=10,r=25,t=10,b=45),xaxis=dict(title='Net points / 4 minutes',zeroline=False,gridcolor='#d4dde6'),yaxis=dict(categoryorder='array',categoryarray=labels[::-1],showgrid=False))
+    fig.add_trace(go.Scatter(x=[val],y=[label],mode='markers',marker=dict(size=15,color=color,line=dict(color='#fbf8f4',width=2)),name=label,showlegend=False,customdata=[[r['minutes'],r['games'],r['coverage']]],hovertemplate='%{y}<br>%{x:.2f} net pts / 4 min<br>%{customdata[0]:.1f} minutes · %{customdata[1]} games<br>%{customdata[2]:.0%} of minutes in comparable situations<extra></extra>'))
+fig.add_vline(x=0,line_width=1.5,line_dash='dot',line_color='#827365')
+fig.update_layout(height=220,paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(size=15,color='#25211d'),colorway=['#b44a16','#776b60'],margin=dict(l=10,r=25,t=10,b=45),xaxis=dict(title='Net points / 4 minutes',zeroline=False,gridcolor='#dfd2c5'),yaxis=dict(categoryorder='array',categoryarray=labels[::-1],showgrid=False))
 st.plotly_chart(fig,width='stretch',config={'displayModeBar':False})
 
 if mode == "Raw historical":
-    st.info("Raw rates describe the actual game mix and are pace sensitive. The coaching call above uses the common-context comparison.")
+    st.info("Unadjusted results include different game situations and game speeds. The recommendation above uses Similar situations.")
 
 pick = st.radio(
     "Inspect a rotation group", list(fams), index=list(fams).index(default_family),
@@ -261,43 +284,32 @@ units, reserves, opposing_units = personnel(*selection, pick, a)
 left, right = st.columns([1.5, 1], gap="large")
 with left:
     st.markdown("### The five on the floor")
-    st.caption("Observed units ranked by minutes played together.")
+    st.caption("Lineup examples ranked by time played together. The group result includes all qualifying lineups.")
     for row in units.itertuples():
-        names = html.escape(" · ".join(row.lineup.split("|")))
+        names = "".join(f'<span>{html.escape(name)}</span>' for name in row.lineup.split("|"))
         st.markdown(
             f'<div class="unit"><div class="names">{names}</div><small>'
-            f'{row.minutes:.1f} minutes · {row.games} exposure games · {row.net4:+.2f} raw net pts / 4 min</small></div>',
+            f'{row.minutes:.1f} minutes · {row.games} games · {row.net4:+.2f} net points / 4 min (unadjusted)</small></div>',
             unsafe_allow_html=True,
         )
         roles = reserves[row.lineup]
         if roles:
             st.caption("Game-specific reserves: " + ", ".join(f"{names} ({minutes:.1f} min)" for names, minutes in roles.items()))
 with right:
-    st.markdown("### Evidence and tradeoff")
+    st.markdown("### Data behind this group")
     st.markdown(f"**{r['minutes']:,.1f} minutes** across **{r['games']} games**")
-    st.caption(f"{100 * r['coverage']:.0f}% of this group’s minutes are in shared situations.")
+    st.caption(f"{100 * r['coverage']:.0f}% of this group’s minutes are in comparable situations.")
     scored, allowed = st.columns(2)
     scored.metric("Scored / 4 min", f"{r['offense4']:.2f}")
     allowed.metric("Allowed / 4 min", f"{r['defense4']:.2f}")
-    st.caption("Raw rates reflect the selected game mix and pace.")
-    st.markdown(f"**Evidence:** {r['status']}")
-    st.markdown("**Most observed opposing fives**")
+    evidence_label = {
+        "Limited sample": "Too little playing time or too few games",
+        "Limited comparable context": "Too little comparable data",
+        "Positive historical net": "Team outscored opponents in comparable minutes",
+        "Negative historical net": "Team was outscored in comparable minutes",
+        "Interval crosses zero": "Direction uncertain",
+    }.get(r["status"], r["status"])
+    st.markdown(f"**Evidence:** {evidence_label}")
+    st.markdown("**Opponent lineup examples**")
     for row in opposing_units.itertuples():
         st.caption(" · ".join(row.opponent.split("|")) + f" — {row.minutes:.1f} min")
-
-with st.expander('Metric, scope and interpretation'):
-    st.markdown('''**Primary measure:** a weighted average of each deployment’s net points per minute across shared half, margin-band (within 10 / wider) and home/away contexts, multiplied by four. The common weights follow pooled clock exposure in those cells. The same reference context mix applies to every supported deployment.
-
-**Support:** at least 100 minutes and 15 games per deployment. A shared cell needs five minutes in at least three games per deployment. At least half a deployment’s minutes must lie in those cells for a supported comparison. The 95% bands resample complete games, retaining all events in a sampled game. These are evidence screens, not confidence scores.
-
-**Scope:** only this team’s observed absences in games the selected player started, with at least one game-specific substitute. Score events at zero elapsed clock remain in their actual valid lineup/deployment ledger. One clock-correction game and one ambiguous scoring game are excluded from performance analysis.
-
-**Limits:** observational association, changing teammates and opponents, uncertain availability, and possible serial dependence. Clock rates are pace sensitive. Possession-normalized efficiency and formal leverage are not implied by these values. Exact opposing lineups are shown for context, not individual defensive assignments. Multiple comparisons and model choices limit any interpretation as a player-value ranking.''')
-    wp_path=processed/'model_validation.json'
-    if wp_path.exists():
-        try:
-            model=json.loads(wp_path.read_text());baseline=model['baseline']
-            st.caption(f"Win-probability validation: {model['test_games']} held-out games; Brier score {baseline['brier']:.3f}; calibration error {baseline['ece']:.1%}. The 5% calibration gate was not met, so this tool uses descriptive score/time contexts rather than formal win-probability leverage.")
-        except (OSError,ValueError,KeyError,TypeError):st.caption('The optional validation summary is unavailable. Formal win-probability leverage is not used.')
-    st.caption('AI assisted data engineering, analysis, coding and presentation drafting. Team members remain responsible for review and defense.')
-st.caption(f'HOLD THE LINE  ·  Historical rotation evidence  ·  {season} selected cohort  ·  No causal substitution claim')
