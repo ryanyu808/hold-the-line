@@ -14,7 +14,7 @@ Practice the three main answers out loud. Start with the short answer. Use the d
 
 ### Does that mean you’d play Collins instead of Williams? (Slide 4)
 
-> We show the most played five from each group. They share four players, so Williams and Zach Collins stand out when you put the lineups side by side. They’re two examples to watch on film. The scoring gap comes from all matched lineups.
+> We show the most played five from each group. They share four players, so Williams and Zach Collins stand out when you put the lineups side by side. They’re lineup examples. The film timestamps give examples from both groups, whose exact fives can vary. The scoring gap comes from all matched lineups.
 
 **If they ask for a head-to-head comparison.** Those two fives alone had too little comparable playing time to make a call. The overall comparison still favored the group without Williams after we dropped the pictured Collins lineup.
 
@@ -22,11 +22,15 @@ Practice the three main answers out loud. Start with the short answer. Use the d
 
 > High stakes looks at regulation minutes when a few points could swing the estimated chance of winning. We had 30 matched games, and the range leaves room for either group to have the better scoring margin. I’d keep both options open.
 
-**If they point to −8.7.** That estimate leans toward the group without Williams. The 95% interval from **−85.1 to +39.8** still includes zero, so the data leave the better option unclear. Click **Comparison details** to show the estimate and range.
+**If they point to −8.7.** That estimate leans toward the group without Williams. The 95% interval from **−85.1 to +39.8** still includes zero, so the data leave the better option unclear. Both numbers appear in the **High stakes → Comparison summary**.
 
 ## Likely follow-up questions
 
 **How did you make the comparison fair?** We start with games where Chicago played both options while Okoro sat. We compare minutes with similar scores, time left, and mixes of starters and reserves. The individual players can vary.
+
+**What should a coach watch first?** Open **All minutes → Comparison details → What to watch**. Chicago committed **17.1 turnovers per 100 estimated possessions with Williams on** and **12.9 with both players off**, while Okoro sat. Start a few seconds before **10:05** and **6:34** in Q2 at Portland on Nov. 19, 2025. The table also gives **8:24** and **10:07** in Q4 against New Orleans on Dec. 14. Compare the ball handler’s options. These are selected team possessions from the organizer’s play-by-play.
+
+**What do −26.2 before matching and −28.6 after matching mean?** Open **All minutes → Comparison details → Before and after matching**. Both numbers subtract Chicago’s scoring margin with both players off from its margin with Williams on and Okoro off, per 100 estimated possessions. Before matching uses all eligible minutes under the selected filters in games where both options played. After matching uses comparable situations and weights both options to the same mix of situations. Both estimates point toward reviewing the lineups with both players off first. The difference reflects which minutes count and how they are weighted.
 
 **Why estimated possessions?** We estimate pace for each period and apply it to the time each lineup played. That puts the scoring margins on the same scale, even when a group played in faster periods. Short stretches can differ from the period’s average pace.
 
