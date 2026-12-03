@@ -34,7 +34,7 @@ Practice the three main answers out loud. Start with the short answer. Use the d
 
 **How did you check the win estimate?** We trained and calibrated the win model on organizer data from 2024–25 and checked it on 1,162 games from 2025–26. It helps choose the High stakes moments. The lineup comparison still measures scoring margin.
 
-**What does “Too little evidence to make a call” mean?** The selected filters leave too little comparable time or too few games. I’d broaden the filters. “Keep both options open” means we had enough time to estimate the gap and the range still leaves either direction possible.
+**What does “Insufficient comparable data to estimate” mean?** The selected filters leave too little comparable time or too few games. Use **Broaden comparison** when available to clear the extra filters and keep the same players. “Keep both options open” means we had enough time to estimate the gap and the range still leaves either direction possible.
 
 **What data and tools did you use?** We used the organizer’s play-by-play. The lineup results come from games labeled Regular Season in 2025–26. AI helped with analysis, coding, and drafting. The figures come from the data and can be reproduced. [AI disclosure](../docs/AI_DISCLOSURE.md)
 
