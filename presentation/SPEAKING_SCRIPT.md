@@ -10,7 +10,7 @@ Isaac Okoro takes a seat. Which Chicago lineups should the coaches watch on film
 
 ## Slide 2 · 0:35–1:20 · Speaker 1
 
-I’d start by reviewing the lineups without Williams. Across 48 games, Chicago’s scoring margin was about 29 points worse per 100 estimated possessions when Williams played with Okoro off. By scoring margin, I mean points scored minus points allowed. That tells us how the whole group played. Who else was on the floor and when those groups played could help explain the gap. Let’s look at how we made that comparison.
+I would start with film of the lineups where both Okoro and Williams sat. Across 48 matched games, Chicago’s scoring margin was about 29 points worse per 100 estimated possessions with Williams on the floor. Most of that gap came from scoring less. Chicago scored about 24 fewer points per 100. The difference in points allowed was smaller and less clear. That gives us a reason to look at the offense first on film.
 
 ## Slide 3 · 1:20–2:05 · Speaker 2
 
