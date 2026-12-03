@@ -109,7 +109,7 @@ def test_named_reserve_is_default_and_filters_recompute(caplog):
         assert not app.exception and not app.warning
         assert app.title[0].value == call
         score = next(row.proto.body for row in app.get('html') if 'class="scout-score"' in row.proto.body)
-        assert f'>{headline}<' in score and 'Team scoring margin' in score
+        assert f'>{headline}<' in score and 'Matched scoring margin difference' in score
         assert any(f'{games} matched games' in row.value for row in app.caption)
         summary = app.get('tab')[0]
         assert any(f'95% interval: {interval}' in row.value for row in summary.caption)

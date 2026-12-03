@@ -64,16 +64,14 @@ def show_chicago_film_cues():
         "per 100 estimated possessions in comparable situations."
     )
     st.markdown(
-        "| Game log | Quarter | Williams on | Both players off |\n"
+        "| Game | Quarter | Williams on | Both players off |\n"
         "| --- | --- | --- | --- |\n"
-        "| [Nov. 19, 2025 · CHI at POR](https://statsdmz.nba.com/pdfs/20251119/20251119_CHIPOR_book.pdf#page=12) "
-        "| Q2 | 10:05 · Stepped out | 6:34 · Offensive foul |\n"
-        "| [Dec. 14, 2025 · NOP at CHI](https://statsdmz.nba.com/pdfs/20251214/20251214_NOPCHI_book.pdf#page=17) "
-        "| Q4 | 8:24 · Offensive foul | 10:07 · Bad pass |"
+        "| Nov. 19, 2025 · CHI at POR | Q2 | 10:05 · Stepped out | 6:34 · Offensive foul |\n"
+        "| Dec. 14, 2025 · NOP at CHI | Q4 | 8:24 · Offensive foul | 10:07 · Bad pass |"
     )
     st.caption(
         "Clocks show time remaining. Start the film a few seconds before each cue and look at the "
-        "ball handler’s options. These are examples of team turnovers while Okoro sat."
+        "ball handler’s options. The organizer’s play-by-play identifies these turnovers while Okoro sat."
     )
 
 
@@ -263,7 +261,7 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                     call.markdown(takeaway)
                     score.html(
                         '<div class="scout-score">'
-                        '<p class="scout-kicker">Team scoring margin difference</p>'
+                        '<p class="scout-kicker">Matched scoring margin difference</p>'
                         f'<p class="scout-number">{score_text}</p>'
                         f'<p class="scout-unit">With {html.escape(player)} vs. without{score_unit}</p>'
                         '</div>'
