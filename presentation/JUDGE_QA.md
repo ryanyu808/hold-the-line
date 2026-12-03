@@ -36,6 +36,8 @@ Practice the three main answers out loud. Start with the short answer. Use the d
 
 **What does “Insufficient comparable data to estimate” mean?** The selected filters leave too little comparable time or too few games. Use **Broaden comparison** when available to clear the extra filters and keep the same players. “Keep both options open” means we had enough time to estimate the gap and the range still leaves either direction possible.
 
+**Why do so many filter combinations have too little data?** Filters like one quarter or the same five opponents cut down the minutes we can fairly compare with and without the reserve. We keep the same minimums for matched minutes, games, and coverage on both sides because a few short stretches can give a misleading picture.
+
 **What data and tools did you use?** We used the organizer’s play-by-play. The lineup results come from games labeled Regular Season in 2025–26. AI helped with analysis, coding, and drafting. The figures come from the data and can be reproduced. [AI disclosure](../docs/AI_DISCLOSURE.md)
 
 [Live demo script](https://github.com/ryanyu808/hold-the-line/blob/main/docs/LIVE_DEMO.md) · [Speaking script](SPEAKING_SCRIPT.md) · [Method and Chicago checks](../docs/RESERVE_EVALUATION.md)
