@@ -255,13 +255,17 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                 favors_without = result["hi"] < 0 and result["difference"] < 0
                 if favors_with or favors_without:
                     action = f"Review lineups {'with' if favors_with else 'without'} {player} first"
-                    takeaway = "Based on comparable past minutes with the starter off court."
+                    better_group = f"{player} playing" if favors_with else "both players off"
+                    takeaway = f"When {starter} sat, the team had a better scoring margin with {better_group}."
                     direction = "higher" if favors_with else "lower"
                     score_text = f"{abs(result['difference']):.1f} {direction}"
                     score_unit = "<br>Points per 100 estimated possessions"
                 else:
                     action = "Keep both options open"
-                    takeaway = "The interval includes zero, so neither option has a clear advantage."
+                    takeaway = (
+                        f"With {starter} off the floor, the results leave room for either lineup option "
+                        "to have the better scoring margin."
+                    )
                     score_text = "Unclear"
                     score_unit = "<br>Points per 100 estimated possessions"
                 with st.container(key="scouting_result"):
@@ -280,6 +284,11 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                         score.caption(f"Estimated difference (with minus without): {result['difference']:+.1f}")
                     score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
                     score.caption(f"{result['games']} matched games")
+                if chicago_film_cues:
+                    st.markdown(
+                        "**Start with turnovers.** Open **Comparison details → What to watch** "
+                        "for four game-clock timestamps."
+                    )
                 if exact:
                     st.caption("Matched on score, time left, the number of team reserves, and the same opposing five.")
                 else:

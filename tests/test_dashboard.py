@@ -97,7 +97,8 @@ def test_named_reserve_is_default_and_filters_recompute(caplog):
     table = next(row.value for row in app.markdown if '| With reserve | Without reserve |' in row.value)
     assert '| Ayo Dosunmu | Ayo Dosunmu |' in table
     assert '| **Patrick Williams** | **Zach Collins** |' in table
-    assert any('comparable past minutes' in row.value for row in app.markdown)
+    assert any('When Isaac Okoro sat' in row.value and 'both players off' in row.value for row in app.markdown)
+    assert any('Start with turnovers' in row.value for row in app.get('tab')[0].markdown)
     assert any('result includes all matched lineups' in row.value for row in app.caption)
     situation = next(item for item in app.get('segmented_control') if item.key == 'reserve_situation')
     for label, headline, estimate, interval, games, call in [
