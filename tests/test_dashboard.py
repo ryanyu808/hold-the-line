@@ -61,18 +61,23 @@ def test_missing_runtime_has_helpful_error(monkeypatch):
 
 def test_demo_buttons_show_recommendation_uncertainty_and_no_evidence():
     app = rotation_dashboard()
+    assert app.button(key='group_all').proto.type == 'primary'
     assert 'Three starters + two reserves' in app.success[0].value
     assert any('Most-played lineup example' in element.value for element in app.markdown)
 
     app.button(key='group_close').click().run()
+    assert app.button(key='group_close').proto.type == 'primary'
+    assert app.button(key='group_all').proto.type == 'secondary'
     assert app.selectbox(key='margin').value == 'Within 5'
     assert 'Keep both options open' in app.warning[0].value
     app.button(key='group_overtime').click().run()
+    assert app.button(key='group_overtime').proto.type == 'primary'
     assert app.selectbox(key='period').value == 'Overtime'
     assert 'No playing time matches' in app.warning[0].value
     assert not app.get('plotly_chart')
 
     app.button(key='group_all').click().run()
+    assert app.button(key='group_all').proto.type == 'primary'
     assert not app.exception
     assert app.selectbox(key='margin').value == 'All margins'
     assert app.selectbox(key='period').value == 'All periods'
@@ -106,6 +111,11 @@ def test_named_reserve_is_default_and_filters_recompute(caplog):
         score = next(row.proto.body for row in app.get('html') if 'class="scout-score"' in row.proto.body)
         assert f'>{headline}<' in score and 'Team scoring margin' in score
         assert any(f'{games} matched games' in row.value for row in app.caption)
+        summary = app.get('tab')[0]
+        assert any(f'95% interval: {interval}' in row.value for row in summary.caption)
+        if headline == 'Unclear':
+            assert 'Points per 100 estimated possessions' in score
+            assert any(f'Estimated difference (with minus without): {estimate}' in row.value for row in summary.caption)
         details = app.get('tab')[1]
         assert any(f'With minus without was {estimate}' in row.value and interval in row.value for row in details.caption)
         assert any('reserves are on the floor' in row.value for row in details.caption)

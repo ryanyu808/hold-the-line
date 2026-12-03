@@ -255,7 +255,7 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                     action = "Keep both options open"
                     takeaway = "The interval includes zero, so neither option has a clear advantage."
                     score_text = "Unclear"
-                    score_unit = ""
+                    score_unit = "<br>Points per 100 estimated possessions"
                 with st.container(key="scouting_result"):
                     call, score = st.columns([1.8, 1], gap="medium")
                     call.html('<p class="scout-kicker">Film review starting point</p>')
@@ -268,8 +268,9 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                         f'<p class="scout-unit">With {html.escape(player)} vs. without{score_unit}</p>'
                         '</div>'
                     )
-                    if favors_with or favors_without:
-                        score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
+                    if not (favors_with or favors_without):
+                        score.caption(f"Estimated difference (with minus without): {result['difference']:+.1f}")
+                    score.caption(f"95% interval: {result['lo']:+.1f} to {result['hi']:+.1f}")
                     score.caption(f"{result['games']} matched games")
                 st.caption("Historical team lineup results for film review. Teammates and coaching choices also affect these results.")
 
