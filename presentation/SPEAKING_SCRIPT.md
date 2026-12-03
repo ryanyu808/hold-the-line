@@ -6,7 +6,7 @@ Speaker 1 presents slides 1–2, Speaker 2 presents slides 3–4, and Speaker 3 
 
 ## Slide 1 · 0:00–0:35 · Speaker 1
 
-When Isaac Okoro goes to the bench, which lineups should Chicago review first? We looked at games where Patrick Williams came off the bench and asked a simple question. How did Chicago play with Williams on the floor compared with the minutes when both players sat? Hold the Line uses those past minutes to give the staff a starting point.
+Isaac Okoro takes a seat. Which Chicago lineups should the coaches watch on film first? We compare games where Patrick Williams came off the bench. During the minutes Okoro sat, how did Chicago play with Williams on the floor compared with the minutes when both players sat?
 
 ## Slide 2 · 0:35–1:20 · Speaker 1
 
@@ -14,7 +14,7 @@ I’d start by reviewing the lineups without Williams. Across 48 games, Chicago�
 
 ## Slide 3 · 1:20–2:05 · Speaker 2
 
-We start with games where Chicago used both options while Okoro sat. We compare minutes with a similar score, time left, and mix of starters and reserves on both teams. The individual players can vary. We also account for pace. Faster stretches give both teams more chances to score, so we put both groups on the same scale.
+A box score tells us how many points Williams scored. Our question is how Chicago played as a group. We find games where the Bulls used both options, then compare stretches with similar scores, time left, and mixes of starters and reserves on both teams. We measure scoring margin per 100 estimated possessions so faster and slower stretches are on the same scale.
 
 ## Slide 4 · 2:05–2:45 · Speaker 2
 
@@ -28,4 +28,4 @@ Now look at High stakes. These are moments when a basket could make a big differ
 
 ## Slide 6 · 3:40–4:00 · Speaker 3
 
-We used the organizer’s play-by-play, and AI helped us analyze the data and build the tool. I’ll hand it over to Ryan, who will show you the dashboard live.
+With linked film, a coach could jump to those stretches and see how each group created open shots. We used organizer play-by-play, with AI assistance. Ryan will show how to choose the lineups to watch.
