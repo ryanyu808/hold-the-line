@@ -28,6 +28,8 @@ Practice the three main answers out loud. Start with the short answer. Use the d
 
 **How did you make the comparison fair?** We start with games where Chicago played both options while Okoro sat. We compare minutes with similar scores, time left, and mixes of starters and reserves. The individual players can vary.
 
+**What decision does the dashboard support?** It helps coaches decide which rotation to investigate when a starter rests. Compare scoring margin and turnovers in similar game situations, then use the lineup examples and film cues to check what happened. For Chicago, start with clips where both Okoro and Williams were on the bench.
+
 **What should a coach watch first?** Open **All minutes → Comparison details → What to watch**. Chicago committed **17.1 turnovers per 100 estimated possessions with Williams on** and **12.9 with both Okoro and Williams on the bench**, while Okoro sat. Start a few seconds before **10:05** and **6:34** in Q2 at Portland on Nov. 19, 2025. The table also gives **8:24** and **10:07** in Q4 against New Orleans on Dec. 14. Compare the ball handler’s options. These are selected team possessions from the organizer’s play-by-play.
 
 **Can we compare turnovers for other players?** Yes. Open **Comparison details** and find the **Turnovers** row. When there is enough comparable data, it shows team turnovers per 100 estimated possessions with and without the selected reserve. It uses the same comparable situations and weights as the scoring comparison. This is a team rate, so it does not tell us who caused the turnovers.

@@ -6,7 +6,7 @@ Speaker 1 presents slides 1–2, Speaker 2 presents slides 3–4, and Speaker 3 
 
 ## Slide 1 · 0:00–0:35 · Speaker 1
 
-Isaac Okoro takes a seat. Which Chicago lineups should the coaches watch on film first? We compare games where Patrick Williams came off the bench. During the minutes Okoro sat, how did Chicago play with Williams on the floor compared with the minutes when both Okoro and Williams were on the bench?
+When a starter sits, which rotation should a coach investigate first? The dashboard compares how the team played in similar situations. In Chicago, we look at minutes when Okoro rested and compare how the Bulls played with Williams on the floor and with both players on the bench. The results tell us where to start, and the film helps us check what happened.
 
 ## Slide 2 · 0:35–1:20 · Speaker 1
 
