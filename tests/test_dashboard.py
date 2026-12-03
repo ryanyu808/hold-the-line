@@ -61,18 +61,23 @@ def test_missing_runtime_has_helpful_error(monkeypatch):
 
 def test_demo_buttons_show_recommendation_uncertainty_and_no_evidence():
     app = rotation_dashboard()
+    assert app.button(key='group_all').proto.type == 'primary'
     assert 'Three starters + two reserves' in app.success[0].value
     assert any('Most-played lineup example' in element.value for element in app.markdown)
 
     app.button(key='group_close').click().run()
+    assert app.button(key='group_close').proto.type == 'primary'
+    assert app.button(key='group_all').proto.type == 'secondary'
     assert app.selectbox(key='margin').value == 'Within 5'
     assert 'Keep both options open' in app.warning[0].value
     app.button(key='group_overtime').click().run()
+    assert app.button(key='group_overtime').proto.type == 'primary'
     assert app.selectbox(key='period').value == 'Overtime'
     assert 'No playing time matches' in app.warning[0].value
     assert not app.get('plotly_chart')
 
     app.button(key='group_all').click().run()
+    assert app.button(key='group_all').proto.type == 'primary'
     assert not app.exception
     assert app.selectbox(key='margin').value == 'All margins'
     assert app.selectbox(key='period').value == 'All periods'

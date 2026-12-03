@@ -392,6 +392,26 @@
     }
 }
 
+@media (max-width: 640px) {
+    /* Reserve room for two-line labels at 360px without shrinking the text. */
+    .st-key-analysis_nav [data-testid="stButtonGroup"] button {
+        min-height: 3.25rem;
+        padding: .4rem .5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    [data-testid="stMainBlockContainer"]:has(.st-key-analysis_nav) {
+        padding-top: 5rem;
+    }
+
+    .st-key-scouting_masthead {
+        padding-bottom: .4rem;
+    }
+
+}
+
 /* Use the same readable player chips in reserve-group lineup examples. */
 .unit .names {
     display: flex;

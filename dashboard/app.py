@@ -55,7 +55,8 @@ def scouting_header(season, show_reset=False, help_data=None, help_kind="substit
         )
         if help_data is not None:
             with columns[1].container(key="scouting_help"):
-                if st.button("Help & methodology", key="comparison_help", icon=":material/help_outline:", width="stretch"):
+                if st.button("Help", key="comparison_help", icon=":material/help_outline:",
+                             help="Definitions, methodology, and how to interpret the results.", width="stretch"):
                     if help_kind == "groups":
                         show_group_help()
                     else:
@@ -100,10 +101,18 @@ def set_situation(period, margin):
 
 
 def situation_buttons():
+    current = (
+        st.session_state.get("period", DEFAULT_PERIOD),
+        st.session_state.get("margin", DEFAULT_MARGIN),
+    )
     full, close, overtime = st.columns(3)
-    full.button("All minutes", key="group_all", on_click=set_situation, args=(DEFAULT_PERIOD, DEFAULT_MARGIN), width="stretch")
-    close.button("Close game", key="group_close", on_click=set_situation, args=(DEFAULT_PERIOD, "Within 5"), width="stretch")
-    overtime.button("Overtime", key="group_overtime", on_click=set_situation, args=("Overtime", DEFAULT_MARGIN), width="stretch")
+    for slot, label, key, preset in (
+        (full, "All minutes", "group_all", (DEFAULT_PERIOD, DEFAULT_MARGIN)),
+        (close, "Close game", "group_close", (DEFAULT_PERIOD, "Within 5")),
+        (overtime, "Overtime", "group_overtime", ("Overtime", DEFAULT_MARGIN)),
+    ):
+        slot.button(label, key=key, on_click=set_situation, args=preset,
+                    type="primary" if current == preset else "secondary", width="stretch")
 
 
 def reset_demo():
