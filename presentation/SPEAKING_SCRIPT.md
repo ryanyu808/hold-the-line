@@ -22,7 +22,9 @@ Here’s what I’d pull up on film. These lineup examples share four players. P
 
 ## Slide 5 · 2:45–3:40 · Speaker 3
 
-Across all minutes, I’d review lineups without Williams first. When the game is within five points, that call stays the same. High stakes looks at regulation moments when a few points could swing the estimated chance of winning. In those 30 matched games, the comparison leaves the better option unclear. I’d keep both options open and look at which lineup fits the moment.
+When Okoro sits, I’d start by watching film of the lineups without Williams. That’s still where I’d start when the game is within five points.
+
+Now look at High stakes. These are moments when a basket could make a big difference to either team’s chances of winning. We had 30 games to compare, and the results still leave room for either option to be better. In those moments, I’d keep both options open.
 
 ## Slide 6 · 3:40–4:00 · Speaker 3
 
