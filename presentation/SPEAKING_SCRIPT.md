@@ -22,7 +22,7 @@ Here’s what I’d pull up on film. These lineup examples share four players. P
 
 ## Slide 5 · 2:45–3:40 · Speaker 3
 
-When Okoro sits, I’d start by watching film of the lineups without Williams. That’s still where I’d start when the game is within five points.
+I would first watch film of Chicago lineups where both Okoro and Williams sat. I would start with those same lineups when the game is within five points.
 
 Now look at High stakes. These are moments when a basket could make a big difference to either team’s chances of winning. We had 30 games to compare, and the results still leave room for either option to be better. In those moments, I’d keep both options open.
 
