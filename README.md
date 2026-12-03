@@ -69,7 +69,7 @@ These values describe this season's observed personnel and situations. They do n
 - `tests/`: source, basketball, uncertainty, leakage and interface checks.
 - `docs/METHODOLOGY.md`: metric, exclusions, model gates and interpretation.
 - `docs/DEPLOYMENT.md`: current hosting and local fallback.
-- `docs/AI_DISCLOSURE.md`: AI assistance and team responsibilities.
+- [AI tool disclosure](docs/AI_DISCLOSURE.md). OpenAI Codex assisted with analysis, development, testing, and documentation. Gemini provided review feedback.
 - `reports/`: private local discovery, execution evidence and release audit; omitted from the source-only remote.
 - `presentation/`: slide deck, PDF and four-minute speaking script.
 - `data/raw/`, `data/processed/`: local restricted inputs and derived artifacts, excluded from Git.

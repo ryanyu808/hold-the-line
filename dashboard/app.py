@@ -263,7 +263,7 @@ mode = st.radio(
 )
 st.markdown("### Scoring margin per four minutes")
 st.caption(
-    "Zero means the group held the margin. " +
+    "Four minutes is a benchmark for a short starter rest. Zero means the group held the margin. " +
     ("Bars show 95% uncertainty intervals. Orange indicates enough comparable data; gray indicates limited evidence."
      if mode == "Common context" else "Raw rates reflect the selected game mix.")
 )
