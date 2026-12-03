@@ -71,6 +71,13 @@ def show_comparison_details(result, player, exact_opponent, higher_only):
             f"The 95% interval was {result['lo']:+.1f} to {result['hi']:+.1f}. "
             "These rates and differences are net points per 100 estimated possessions."
         )
+        st.markdown("\n".join([
+            f"| Team points per 100 estimated possessions | With {player} | Without {player} |",
+            "| --- | ---: | ---: |",
+            f"| Points scored | {result['on_points_scored']:.1f} | {result['off_points_scored']:.1f} |",
+            f"| Points allowed | {result['on_points_allowed']:.1f} | {result['off_points_allowed']:.1f} |",
+        ]))
+        st.caption("Both rates use the same matched situations and weights as the net comparison.")
     if "games" in result:
         st.markdown("\n".join([
             f"| Playing time while the starter sat | With {player} | Without {player} |",

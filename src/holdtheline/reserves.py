@@ -73,7 +73,7 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     totals = view.groupby("on").seconds.sum().reindex([False, True], fill_value=0)
     if view.empty:
         return {**deployment, "reason": "No game had playing time for both options under these filters."}
-    cell_games = view.groupby(groups + ["on", "game_id"])[["seconds", "possessions", "net"]].sum()
+    cell_games = view.groupby(groups + ["on", "game_id"])[["seconds", "possessions", "net", "pf", "pa"]].sum()
     observed = cell_games.groupby(level=groups + ["on"]).sum().unstack("on", fill_value=0)
     game_counts = cell_games.seconds.gt(0).groupby(level=groups + ["on"]).sum().unstack("on", fill_value=0)
     shared = observed.seconds.ge(180).all(axis=1) & game_counts.ge(3).all(axis=1)
@@ -110,6 +110,8 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     weights = 2 * exposure[True] * exposure[False] / exposure.sum(axis=1)
     weights /= weights.sum()
     weighted_rates = (100 * matched.net / exposure).mul(weights, axis=0).sum()
+    points_scored = (100 * matched.pf / exposure).mul(weights, axis=0).sum()
+    points_allowed = (100 * matched.pa / exposure).mul(weights, axis=0).sum()
     by_game = detail.groupby(["game_id", *groups, "on"])[["possessions", "net"]].sum()
     grid = by_game.unstack([*groups, "on"], fill_value=0)
     columns = [(name, *cell, on) for name in ["possessions", "net"]
@@ -127,6 +129,10 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
         **result, "difference": float(weighted_rates[True] - weighted_rates[False]),
         "lo": float(lo), "hi": float(hi), "on_rate": float(weighted_rates[True]),
         "off_rate": float(weighted_rates[False]),
+        "on_points_scored": float(points_scored[True]),
+        "off_points_scored": float(points_scored[False]),
+        "on_points_allowed": float(points_allowed[True]),
+        "off_points_allowed": float(points_allowed[False]),
         "on_fives": most_played_fives(with_player, "lineup"),
         "off_fives": most_played_fives(without_player, "lineup"),
         "opposing_on": most_played_fives(with_player, "opponent"),
