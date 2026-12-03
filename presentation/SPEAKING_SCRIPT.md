@@ -28,4 +28,4 @@ Now look at High stakes. These are moments when a basket could make a big differ
 
 ## Slide 6 · 3:40–4:00 · Speaker 3
 
-We used organizer play-by-play, with AI assistance. Ryan will open What to watch and show four Chicago turnover timestamps from both lineup groups, so a coach knows where to start on film.
+Ryan will show how often Chicago turned it over with each lineup group. The dashboard compares turnover rates for any pairing with enough comparable minutes. For Chicago, What to watch gives four places to start on film.
