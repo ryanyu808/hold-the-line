@@ -18,7 +18,7 @@ A box score tells us how many points Williams scored. Our question is how Chicag
 
 ## Slide 4 · 2:05–2:45 · Speaker 2
 
-Here’s what I’d pull up on film. These lineup examples share four players. Patrick Williams is in the group on the left, and Zach Collins is in the group on the right. These were the most played fives in each group. The overall result pools all the comparable lineups. Next, we’ll see how the game situation changes the call.
+Here are the most played fives in each group. Four players are the same. Patrick Williams is on the left and Zach Collins is on the right. The overall result comes from all comparable lineups. Next, we will see how the game situation changes the call.
 
 ## Slide 5 · 2:45–3:40 · Speaker 3
 
@@ -28,4 +28,4 @@ Now look at High stakes. These are moments when a basket could make a big differ
 
 ## Slide 6 · 3:40–4:00 · Speaker 3
 
-With linked film, a coach could jump to those stretches and see how each group created open shots. We used organizer play-by-play, with AI assistance. Ryan will show how to choose the lineups to watch.
+We used organizer play-by-play, with AI assistance. Ryan will open What to watch and show four Chicago turnover timestamps from both lineup groups, so a coach knows where to start on film.
