@@ -4,7 +4,7 @@ Start after the [slides](../presentation/HOLD_THE_LINE.pptx). Aim for **75 secon
 
 | Time | Click or point | Say |
 |---|---|---|
-| 0–25 sec | Click **Reset demo**. Confirm **CHI · Isaac Okoro · Patrick Williams · All minutes** and **Comparison summary**. Point to **28.6 lower** and the film recommendation. | “While Okoro rested, Chicago’s scoring margin was about 29 points worse per 100 estimated possessions with Williams playing, across similar game situations. I’d start with clips where both players sat to see what Chicago was doing well in those minutes.” |
+| 0–25 sec | Click **Reset demo**. Confirm **CHI · Isaac Okoro · Patrick Williams · All minutes** and **Comparison summary**. Point to the film recommendation, then **28.6 lower**. | “I’d start with clips where both Okoro and Williams were on the bench. In similar game situations with Okoro resting, Chicago’s scoring margin was about 29 points worse per 100 estimated possessions when Williams played.” |
 | 25–40 sec | Point to **Start with turnovers**. Open **Comparison details** and point to the **Turnovers** row. | “In similar situations, Chicago had about 17 turnovers per 100 estimated possessions with Williams on, versus 13 with both off.” |
 | 40–57 sec | Scroll to **What to watch** and point to the **Nov. 19, 2025 · CHI at POR** row. Show both Q2 clocks and which column each is in. | “At 10:05, Williams is on. At 6:34, both players are off. Watch what options the ball handler had before each turnover.” |
 | 57–75 sec | Click **High stakes**, then **Comparison summary**. Point to **Keep both options open** and the interval. | “In high-stakes minutes, the range includes zero. Either option could have the edge, so I’d keep both open.” |
