@@ -2,7 +2,7 @@
 
 ## Current deployment
 
-The [public judge dashboard](https://hold-the-line-usc.streamlit.app/) runs on Streamlit Community Cloud and opens without signing in. The app reads the three Chicago demo runtime files from a separate private GitHub repository using a read-only credential stored in Streamlit secrets. The [public project repository](https://github.com/ryanyu808/hold-the-line) contains the app source and presentation.
+The [public judge dashboard](https://hold-the-line-usc.streamlit.app/) runs on Streamlit Community Cloud and opens without signing in. The app reads its runtime files from a separate private GitHub repository using a read-only credential stored in Streamlit secrets. The [public project repository](https://github.com/ryanyu808/hold-the-line) contains the app source and presentation.
 
 The current dashboard uses the 2025–26 Regular Season label. Raw CSVs and event-level files remain private. See [Data scope](DATA_SCOPE.md) for the organizer’s scope clarification.
 
@@ -12,6 +12,7 @@ The current dashboard uses the 2025–26 Regular Season label. Raw CSVs and even
 |---|---|---|
 | `atoms.parquet` | Yes | Lineups, scoring/time ledgers, contexts and starter classifications |
 | `reserve_context.parquet` and `reserve_validation.json` | Required for named reserve evaluation | Estimated pace, regulation leverage and validation summary |
+| `reserve_turnovers.parquet` | Required for hosted turnover comparisons | Private counts by game and matching keys, with no event descriptions or exact clocks |
 | `model_validation.json` | Optional | Diagnostic caption in the reserve-group view |
 | `runtime-manifest.json` | Handoff only | Checksums and unapproved public-sharing state |
 

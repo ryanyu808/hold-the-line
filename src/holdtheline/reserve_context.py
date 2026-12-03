@@ -165,6 +165,40 @@ def build_pace_context(con, events, games):
     }
 
 
+def build_turnover_context(con, events, leverage, wp, output):
+    turnovers = con.execute("""
+        WITH events AS (
+            SELECT game_id, team, period, t,
+                   CASE WHEN rem <= 360 THEN 0 ELSE 720 END AS rem,
+                   home_score-dh-away_score+da AS home_margin,
+                   IF(team=home_team, home_score-dh-away_score+da, away_score-da-home_score+dh) AS margin,
+                   IF(team=home_team, away_team, home_team) AS opponent_team,
+                   IF(team=home_team, hkey, akey) AS lineup,
+                   IF(team=home_team, akey, hkey) AS opponent,
+                   IF(team=home_team, start_h, start_a) AS starters,
+                   IF(team=home_team, start_a, start_h) AS opponent_starters
+            FROM read_parquet(?)
+            WHERE accepted AND valid AND lower(data_set) LIKE '%regular season%'
+              AND event_type='turnover' AND team IN (home_team, away_team)
+        )
+        SELECT * EXCLUDE (opponent_starters),
+               5-list_count(list_intersect(string_split(lineup,'|'),string_split(starters,'|'))) AS bench,
+               5-list_count(list_intersect(string_split(opponent,'|'),string_split(opponent_starters,'|'))) AS opponent_bench
+        FROM events WHERE home_margin IS NOT NULL AND rem IS NOT NULL
+    """, [events]).fetchdf()
+    turnovers["high_stakes"] = False
+    regulation = turnovers.period.le(4)
+    if wp["usable"]:
+        turnovers.loc[regulation, "high_stakes"] = (
+            leverage(turnovers.loc[regulation, "home_margin"], 2880 - turnovers.loc[regulation, "t"])
+            >= wp["higher_leverage_threshold"]
+        )
+    # Persist only aggregate counts by game and matching keys; no event descriptions or exact clocks.
+    keys = list(turnovers.columns.difference(["home_margin", "t"]))
+    counts = turnovers.groupby(keys, dropna=False, as_index=False).size().rename(columns={"size": "turnovers"})
+    counts.to_parquet(output / "reserve_turnovers.parquet", index=False, compression="zstd")
+
+
 def build_context(root=ROOT, season=DEFAULT_SEASON, training_season="2024-2025", destination=None):
     source = root / "data" / "processed" / season
     output = destination or source
@@ -182,6 +216,7 @@ def build_context(root=ROOT, season=DEFAULT_SEASON, training_season="2024-2025",
             WHERE accepted AND valid AND lower(data_set) LIKE '%regular season%'
               AND (seconds > 0 OR da <> 0 OR dh <> 0)
         """, [events]).fetchdf()
+        build_turnover_context(con, events, leverage, wp, output)
     context = context.merge(pace[["game_id", "period", "possessions_per_second"]],
                             on=["game_id", "period"], how="left", validate="many_to_one")
     for side, time in (("pre", context.t), ("post", context.t + context.seconds / 2)):

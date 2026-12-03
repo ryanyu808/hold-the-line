@@ -14,7 +14,7 @@ def prepare_runtime(destination,season=DEFAULT_SEASON,root=ROOT):
     optional = ['model_validation.json']
     reserve_files = ['reserve_context.parquet', 'reserve_validation.json']
     if all((source / name).is_file() for name in reserve_files):
-        optional.extend(reserve_files)
+        optional.extend([*reserve_files, 'reserve_turnovers.parquet'])
     for name in optional:
         if (source / name).is_file():
             shutil.copy2(source / name, target / name)

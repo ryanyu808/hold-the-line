@@ -10,6 +10,7 @@ SNAPSHOT = {
     "atoms.parquet": (8037820, "a8f09ee7da61c801684704608b231724ba293ece3222b2bbc4b90de46c045fd7"),
     "reserve_context.parquet": (2761636, "47f69a8ea159f3132774862ab72ef3876a9ccf0d3f289dd48c658436096f0a59"),
     "reserve_validation.json": (859, "6a7791fb35ff1ffc01acf3f72c587edc5059183186b3a340781fb889602d0127"),
+    "reserve_turnovers.parquet": (529693, "94f883f5926f07b5f3417ccaa78f43c35cd0cd131525d2d9f8336d94a44e983a"),
 }
 RUNTIME_FILES = tuple(SNAPSHOT)
 

@@ -33,8 +33,45 @@ def most_played_fives(atoms, field):
     return minutes[minutes.gt(0)].nlargest(2).to_dict()
 
 
+def load_turnovers(path, team, anchor):
+    with duckdb.connect() as con:
+        return con.execute("""
+            SELECT * FROM read_parquet(?)
+            WHERE team=? AND list_contains(string_split(starters,'|'),?)
+                AND NOT list_contains(string_split(lineup,'|'),?)
+        """, [str(path), team, anchor, anchor]).fetchdf()
+
+
+MATCH_KEYS = ["clock_band", "score_band", "rotation", "opponent_context"]
+
+
+def add_match_keys(view, seconds_at_state, exact_opponent):
+    view["clock_band"] = np.where(view.period.gt(4), 4, (view.period - 1) // 2 * 2 + seconds_at_state.le(360))
+    view["score_band"] = np.select([view.margin.lt(-5), view.margin.gt(5)], [-1, 1], default=0)
+    view["opponent_context"] = view.opponent if exact_opponent else view.opponent_bench.ge(3)
+    view["rotation"] = view.bench.clip(upper=3)
+
+
+def matched_turnover_rates(turnovers, reserve, games, exposure, weights, period, margin,
+                           opponent, exact_opponent, higher_only):
+    was_starter = turnovers.starters.str.split("|", regex=False).map(lambda names: reserve in names)
+    eligible = turnovers.game_id.isin(games) & ~was_starter & turnovers.bench.gt(0)
+    if higher_only:
+        eligible &= turnovers.high_stakes
+    view = select_atoms(turnovers.loc[eligible], period, margin, opponent)
+    view["on"] = view.lineup.str.split("|", regex=False).map(lambda names: reserve in names)
+    add_match_keys(view, view.rem, exact_opponent)
+    if view.empty:
+        return {"on_turnover_rate": 0.0, "off_turnover_rate": 0.0}
+    counts = view.groupby([*MATCH_KEYS, "on"]).turnovers.sum().unstack(fill_value=0)
+    counts = counts.reindex(index=exposure.index, columns=exposure.columns, fill_value=0)
+    rates = (100 * counts / exposure).mul(weights, axis=0).sum()
+    return {"on_turnover_rate": float(rates[True]), "off_turnover_rate": float(rates[False])}
+
+
 def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
-                    exact_opponent=False, reps=2000, *, higher_only=False, support_only=False):
+                    exact_opponent=False, reps=2000, *, higher_only=False, support_only=False,
+                    turnovers=None):
     """Standardize to shared clock, score, reserve count and opposition contexts.
 
     support_only applies the same gates and returns exposure or a failure reason,
@@ -58,14 +95,10 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
         return {**deployment, "reason": "No eligible playing time under these filters."}
 
     seconds_at_state = view.rem - view.seconds / 2
-    view["clock_band"] = np.where(view.period.gt(4), 4, (view.period - 1) // 2 * 2 + seconds_at_state.le(360))
-    # Keep the direction of the game score in the matching rules.
-    view["score_band"] = np.select([view.margin.lt(-5), view.margin.gt(5)], [-1, 1], default=0)
-    view["opponent_context"] = view.opponent if exact_opponent else view.opponent_bench.ge(3)
-    view["rotation"] = view.bench.clip(upper=3)
+    add_match_keys(view, seconds_at_state, exact_opponent)
     view["possessions"] = view.seconds * view.possessions_per_second
     view["net"] = view.pf - view.pa
-    groups = ["clock_band", "score_band", "rotation", "opponent_context"]
+    groups = MATCH_KEYS
     game_time = view.groupby(["game_id", "on"]).seconds.sum().unstack("on", fill_value=0)
     game_time = game_time.reindex(columns=[False, True], fill_value=0)
     both_games = game_time.index[game_time.gt(0).all(axis=1)]
@@ -112,6 +145,11 @@ def compare_reserve(atoms, reserve, period, margin, opponent, threshold=None,
     # The harmonic mean limits the influence of cells with short comparison exposure.
     weights = 2 * exposure[True] * exposure[False] / exposure.sum(axis=1)
     weights /= weights.sum()
+    if turnovers is not None:
+        result.update(matched_turnover_rates(
+            turnovers, reserve, both_games, exposure, weights, period, margin,
+            opponent, exact_opponent, higher_only,
+        ))
     weighted_rates = (100 * matched.net / exposure).mul(weights, axis=0).sum()
     points_scored = (100 * matched.pf / exposure).mul(weights, axis=0).sum()
     points_allowed = (100 * matched.pa / exposure).mul(weights, axis=0).sum()

@@ -6,19 +6,21 @@ import json
 import duckdb
 import streamlit as st
 
-from holdtheline.reserves import add_context, compare_reserve, reserve_catalog
+from holdtheline.reserves import add_context, compare_reserve, load_turnovers, reserve_catalog
 
 
 @st.cache_resource(show_spinner=False, max_entries=20)
-def reserve_inputs(selection, context_path, context_version, _atoms):
-    return reserve_catalog(_atoms), add_context(_atoms, context_path)
+def reserve_inputs(selection, context_path, context_version, turnover_path, _atoms):
+    turnovers = load_turnovers(turnover_path, *selection[2:]) if turnover_path is not None else None
+    return reserve_catalog(_atoms), add_context(_atoms, context_path), turnovers
 
 
 @st.cache_data(show_spinner=False, max_entries=100)
 def reserve_result(selection, context_version, player, period, margin, opponent,
-                   threshold, exact_opponent, higher_only, _atoms):
+                   threshold, exact_opponent, higher_only, _atoms, _turnovers):
     return compare_reserve(
-        _atoms, player, period, margin, opponent, threshold, exact_opponent, higher_only=higher_only
+        _atoms, player, period, margin, opponent, threshold, exact_opponent,
+        higher_only=higher_only, turnovers=_turnovers,
     )
 
 
@@ -91,13 +93,16 @@ def show_comparison_details(result, player, exact_opponent, higher_only, *, show
             f"The 95% interval was {result['lo']:+.1f} to {result['hi']:+.1f}. "
             "These rates and differences are net points per 100 estimated possessions."
         )
-        st.markdown("\n".join([
-            f"| Team points per 100 estimated possessions | With {player} | Without {player} |",
+        rows = [
+            f"| Team stats per 100 estimated possessions | With {player} | Without {player} |",
             "| --- | ---: | ---: |",
             f"| Points scored | {result['on_points_scored']:.1f} | {result['off_points_scored']:.1f} |",
             f"| Points allowed | {result['on_points_allowed']:.1f} | {result['off_points_allowed']:.1f} |",
-        ]))
-        st.caption("Both rates use the same matched situations and weights as the net comparison.")
+        ]
+        if "on_turnover_rate" in result:
+            rows.append(f"| Turnovers | {result['on_turnover_rate']:.1f} | {result['off_turnover_rate']:.1f} |")
+        st.markdown("\n".join(rows))
+        st.caption("Each row uses the same comparable situations and weights as the scoring margin.")
         if show_film_cues:
             show_chicago_film_cues()
         with st.expander("Before and after matching"):
@@ -137,9 +142,12 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
         version = context.stat()
         metadata = processed / "reserve_validation.json"
         metadata_version = metadata.stat()
-        version_key = (version.st_mtime_ns, version.st_size, metadata_version.st_mtime_ns)
+        turnover_file = processed / "reserve_turnovers.parquet"
+        turnover_path = turnover_file if turnover_file.is_file() else None
+        turnover_version = turnover_path.stat().st_mtime_ns if turnover_path is not None else None
+        version_key = (version.st_mtime_ns, version.st_size, metadata_version.st_mtime_ns, turnover_version)
         validation = json.loads(metadata.read_text(encoding="utf-8"))
-        choices, reserve_atoms = reserve_inputs(selection, context, version_key, atoms)
+        choices, reserve_atoms, turnovers = reserve_inputs(selection, context, version_key, turnover_path, atoms)
     except (OSError, ValueError, KeyError, duckdb.Error):
         st.error("This comparison’s data is unavailable. Contact the dashboard administrator.")
         return
@@ -213,7 +221,8 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
         '</style>'
     )
     result = reserve_result(
-        selection, version_key, player, period, margin, opponent, threshold, exact, higher_only, reserve_atoms,
+        selection, version_key, player, period, margin, opponent, threshold, exact, higher_only,
+        reserve_atoms, turnovers,
     )
     chicago_film_cues = (
         (selection[0], team, starter, player)
