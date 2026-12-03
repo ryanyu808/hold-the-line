@@ -264,8 +264,10 @@ def show_reserve(atoms, processed, selection, player_slot, controls, *, key_suff
                 favors_without = result["hi"] < 0 and result["difference"] < 0
                 if favors_with or favors_without:
                     action = f"Review lineups {'with' if favors_with else 'without'} {player} first"
-                    better_group = f"{player} playing" if favors_with else "both players off"
-                    takeaway = f"When {starter} sat, the team had a better scoring margin with {better_group}."
+                    if favors_with:
+                        takeaway = f"With {starter} on the bench, the team had a better scoring margin when {player} played."
+                    else:
+                        takeaway = f"The team had a better scoring margin when both {starter} and {player} were on the bench."
                     direction = "higher" if favors_with else "lower"
                     score_text = f"{abs(result['difference']):.1f} {direction}"
                     score_unit = "<br>Points per 100 estimated possessions"
