@@ -28,7 +28,9 @@ def test_deck_headline_lineups_and_notes_match_williams_view():
     high = compare_reserve(*selections, higher_only=True)
     with deck() as z:
         assert 'When Isaac Okoro sits' in texts(z, 'ppt/slides/slide1.xml')
-        assert 'Patrick Williams' in texts(z, 'ppt/notesSlides/notesSlide1.xml')
+        opening_notes = texts(z, 'ppt/notesSlides/notesSlide1.xml')
+        assert 'Williams on the floor' in opening_notes
+        assert 'both players on the bench' in opening_notes
         headline = texts(z, 'ppt/slides/slide2.xml')
         assert result['difference'] < 0
         assert f"{abs(result['difference']):.1f} fewer net points" in headline

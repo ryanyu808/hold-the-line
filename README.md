@@ -54,7 +54,7 @@ The December 2 update makes both analysis views easier to navigate and interpret
 
 The statistical estimates, matching rules, evidence thresholds, and uncertainty methods are unchanged. The only analysis-helper addition checks existing support requirements without calculating performance rates or intervals.
 
-See the [consolidated dashboard review](docs/DASHBOARD_REVIEW.md) for the full change summary, coverage audit, validation results, and remaining work. The hosted dashboard requires deployment of this revision to show these changes.
+See the [consolidated dashboard review](docs/DASHBOARD_REVIEW.md) for the full change summary, coverage audit, validation results, and remaining work.
 
 ## Reserve-group example
 
@@ -80,4 +80,4 @@ The public dashboard runs on Streamlit Community Cloud. This public repository c
 
 Raw files and event-level artifacts stay private. The brief's required hosted dashboard is the basis for showing derived findings and observed-lineup evidence; unrestricted raw-data redistribution is not assumed. The private handoff archive contains local derived data for the team and must not be made public.
 
-The hosted Chicago demo serves from three private files: `atoms.parquet`, `reserve_context.parquet` and `reserve_validation.json`. Full local integration tests also require events, games, demonstration and model artifacts produced by the rebuild steps. For a checkout without the supplied data, run `python -m pytest tests/test_possession.py tests/test_ingestion.py` for the parser and schema checks.
+The hosted Chicago demo uses four private runtime files: `atoms.parquet`, `reserve_context.parquet`, `reserve_validation.json`, and `reserve_turnovers.parquet`. Full local integration tests also require events, games, demonstration and model artifacts produced by the rebuild steps. For a checkout without the supplied data, run `python -m pytest tests/test_possession.py tests/test_ingestion.py` for the parser and schema checks.

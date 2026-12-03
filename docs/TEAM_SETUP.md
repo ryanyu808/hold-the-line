@@ -1,4 +1,4 @@
-# Run the Chicago demo on your laptop
+# Run the Chicago and Spurs demos on your laptop
 
 You’ll need **Git**, **Python 3.12**, and the two organizer-provided CSVs listed below. Anyone can read or clone the [public code repo](https://github.com/ryanyu808/hold-the-line).
 
@@ -54,15 +54,17 @@ Create a `data/raw` folder inside the repo and copy these two files from the org
 .venv/bin/python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8504
 ```
 
-Run both build commands the first time. If you already built the app for the Harper demo, restart Streamlit after pulling and reuse your existing processed data. Leave the terminal running while you practice. If the app only shows the reserve-group view, check that the reserve context command completed and restart Streamlit.
+Run both build commands the first time. If you already built the app, pull the latest code and check for `data/processed/2025-2026/reserve_turnovers.parquet`. If it is missing, rerun `holdtheline.reserve_context` using the command above before restarting Streamlit. Leave the terminal running while you practice. If the app only shows the reserve-group view, check that the reserve context command completed and restart Streamlit.
 
 ### 4. Check the demo
 
 Open [http://127.0.0.1:8504](http://127.0.0.1:8504) in a fresh tab. In **Evaluate a substitute**, click **Reset demo** at the top right. Confirm **CHI → Isaac Okoro → Patrick Williams → All minutes**. This also restores the default period and opponent filters.
 
-1. **All minutes** shows **28.6 lower** under **Team scoring margin** across **48 matched games**. That’s with Williams versus without, per 100 estimated possessions. The call is **Review lineups without Patrick Williams first**.
+1. **All minutes** shows **28.6 lower** under **Team scoring margin gap** across **48 matched games**. That’s with Williams versus without, per 100 estimated possessions. The call is **Review lineups without Patrick Williams first**.
 2. Find **Lineup examples** in **Comparison summary**. The four shared players line up across both columns. **Patrick Williams** and **Zach Collins** are bold in the last player row. Opposing fives are listed below. Collapse the panel before switching situations.
-3. **Close game** shows the same coaching call across **35 matched games**.
-4. **High stakes** shows **Unclear** across **30 matched games** and changes the call to **Keep both options open**. You can show the **−8.7** estimate and its range in **Comparison details** if asked. End on **High stakes**. To rehearse again, close any open panels and click **Reset demo**.
+3. In **Comparison details**, confirm **17.1** versus **12.9** on the **Turnovers** row and find the **6:34 Q2** cue in **What to watch**.
+4. Click **Compare reserve groups**. Confirm **SAS · De’Aaron Fox off court** and **+1.69 net points / 4 minutes**. End the walkthrough here. To rehearse again, return to **Evaluate a substitute** and click **Reset demo**.
+
+For Q&A, Chicago’s **Close game** preset shows the same coaching call across **35 matched games**. **High stakes** shows **8.7 lower** across **30 matched games** with **Keep both options open**. The interval includes zero, so either option could have the better scoring margin.
 
 Practice what to say, when to click, and how to answer follow-ups. [75-second demo script](LIVE_DEMO.md) · [Judge Q&A practice sheet](../presentation/JUDGE_QA.md)
