@@ -20,9 +20,9 @@ Practice the three main answers out loud. Start with the short answer. Use the d
 
 ### Why does High stakes say “Keep both options open”? (Slide 5)
 
-> High stakes looks at regulation minutes when a few points could swing the estimated chance of winning. We had 30 matched games, and the range leaves room for either group to have the better scoring margin. I’d keep both options open.
+> High stakes looks at regulation minutes when a few points could swing the estimated chance of winning. Across 30 matched games, the estimate leans toward the minutes when both Okoro and Williams were on the bench. The interval includes zero, so either option could have the better scoring margin. I’d keep both options open.
 
-**If they point to −8.7.** That estimate leans toward the group without Williams. The 95% interval from **−85.1 to +39.8** still includes zero, so the data leave the better option unclear. Both numbers appear in the **High stakes → Comparison summary**.
+**If they point to “8.7 lower.”** That estimate leans toward the group without Williams. The 95% interval from **−85.1 to +39.8** still includes zero, so the data leave the better option unclear. Both numbers appear in the **High stakes → Comparison summary**.
 
 ## Likely follow-up questions
 
